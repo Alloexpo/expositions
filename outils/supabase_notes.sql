@@ -5,7 +5,7 @@
 create table if not exists public.notes (
   item    text        not null check (char_length(item) between 3 and 300),
   appareil uuid       not null,
-  emoji   text        not null check (emoji in ('❤️','🙂🙂','🙂','😐','😵‍💫')),
+  emoji   text        not null check (emoji in ('❤️','🤩','🙂','🤔','💩')),
   maj     timestamptz not null default now(),
   primary key (item, appareil)
 );
