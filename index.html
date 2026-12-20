@@ -358,7 +358,7 @@ const E=[['❤️',12],['🤩',7],['🙂',3],['🤔',2],['💩',1]],P=mk('div');
 const c=mk('div','ppc'),h=mk('div','ppH');c.tabIndex=-1;
 const g=sv('svg',{viewBox:'0 0 340 110',preserveAspectRatio:'none','aria-hidden':'true'});
 g.append(sv('path',{d:'M16 22q9-9 18 0t18 0',stroke:'#f0b429','stroke-width':2,fill:'none'}),sv('rect',{x:306,y:16,width:12,height:12,fill:'#5fa8d3'}),sv('circle',{cx:316,cy:88,r:17,fill:'none',stroke:'#f3e9dc','stroke-width':1.6}),sv('circle',{cx:316,cy:88,r:7,fill:'#e8604a'}),sv('path',{d:'M18 100L34 72L50 100Z',fill:'#f0b429'}),sv('path',{d:'M60 106L282 4',stroke:'#f3e9dc','stroke-opacity':.3,'stroke-width':1.3}));
-const t=mk('h2','','Il se passe quelque chose\u00a0!');t.id='pph';h.append(g,mk('div','ppN','NOUVEAUTÉ'),t);
+const t=mk('h2','','Il se passe quelque chose…');t.id='pph';h.append(g,mk('div','ppN','NOUVEAUTÉ'),t);
 const b=mk('div','ppB'),S=mk('div','ppS'),e=mk('div','ppE'),sp=[];
 E.forEach(([x,n])=>{const s=mk('span','',x),i=mk('i','',n);s.append(i);e.append(s);sp.push([s,i,n])});S.append(e);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,hand=mk('div','ppF','👆');if(!calm)S.append(hand);
