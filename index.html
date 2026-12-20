@@ -285,7 +285,8 @@ h3{letter-spacing:-.005em}
 .srh{margin:12px 2px 4px;color:var(--mut);font-size:13.5px;line-height:1.5}.srh b{color:var(--ink)}.srh .btn{margin-left:6px}
 .srg{margin:18px 2px 8px;font:600 16px Fraunces,Georgia,serif;color:var(--ink)}
 .m .dr{white-space:nowrap}
-.chips span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chips span{max-width:100%;overflow-wrap:anywhere}
+.chips .nb1{white-space:nowrap;background:none;border:0;padding:0;border-radius:0;font:inherit;color:inherit}
 </style></head><body><div class="w">
 <header class="hd"><div class="brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#f4ead8"/><circle cx="27" cy="29" r="17" fill="#27308c"/><circle cx="39" cy="38" r="11" fill="#d8432e" fill-opacity=".92"/><circle cx="46" cy="17" r="5.5" fill="#f0b429"/><path d="M9 54 52 9" stroke="#1d1420" stroke-width="2.6" stroke-linecap="round"/><path d="M12 14h13" stroke="#1d1420" stroke-width="2.2" stroke-linecap="round"/></svg><div><h1>Alloexpo</h1><p class="tl">Expositions d’ici et d’ailleurs</p></div></div><button class="ic" id="th" aria-label="Changer de thème">☀️</button></header><div class="hrow"><div class="tri"><i></i><i></i><i></i></div><div class="now" id="now"><div class="dt"><span id="today"></span><span class="dot">·</span><span id="clock"></span></div><span id="fsb"></span><span id="ver" class="ver"></span></div></div><div class="sub" id="sub"></div><div id="alert"></div><div id="nojs" class="nojs"><b>Cette page est interactive.</b> L’aperçu de fichiers de votre téléphone ne l’exécute pas : ouvrez-la dans Safari ou Chrome (bouton Partager → « Ouvrir dans Safari »), ou utilisez le lien en ligne.</div>
 <div class="top"><input id="q" type="search" placeholder="Rechercher un titre, un lieu, un tag…">
@@ -409,7 +410,7 @@ function bar(o){if(o.st=='C'){const t=Math.max(1,dd(o.d0,o.d1)),p=Math.min(100,M
  return`<div class="pb" style="--k:${urg(n)}"><i style="width:${p}%"></i><span>${p} % écoulé</span></div><div class="pl"><span>${fmt(o.d0)}</span><span>${fmt(o.d1)}</span></div>`}
  if(o.st=='V')return`<div class="pb v"><span>pas encore ouverte · ${fmt(o.d0)} → ${fmt(o.d1)}</span></div>`;return''}
 function card(o){const T=tgs(o),c=CV(T[0]),d=dec[o.id],isn=o.nw&&d!='keep';
- const chips=T.map(t=>`<span style="--c:${CV(t)}">${esc(t)}</span>`).join('')+(rt(o)?`<em>${esc(rt(o))}</em>`:'');
+ const chips=T.map(t=>`<span style="--c:${CV(t)}">${esc(t).replace(/\([^)]*\)/g,m=>'<span class="nb1">'+m+'</span>')}</span>`).join('')+(rt(o)?`<em>${esc(rt(o))}</em>`:'');
  const pg=safeU(o.pg||o.li),lk=(pg?`<a class="ab" href="${esc(pg)}" target="_blank" rel="noopener">${o.ev?'Page de l’évènement':'Page de l’expo'} ↗</a>`:''),
  nU=u=>(u||'').trim().replace(/#.*$/,'').replace(/\/+$/,'').toLowerCase(),one=!!(pg&&o.bk&&o.bk.s=='open'&&safeU(o.bk.u)&&nU(o.bk.u)==nU(pg)),
  bkx=(o.bk?`<div class="bkr">${(safeU(o.bk.u)&&o.bk.s=='open')?`<a class="ab${one?' wide':''}" href="${esc(safeU(o.bk.u))}" target="_blank" rel="noopener">${one?'<span class="nw2">'+(o.ev?'Page de l’évènement':'Page de l’expo')+'</span><span class="mid">·</span><span class="nw2">Billetterie ↗</span>':'Billetterie ↗'}</a>`:''}<span class="st ${o.bk.s}">${o.bk.s=='open'?'Billetterie ouverte':o.bk.s=='closed'?'Billetterie pas encore ouverte':'Billetterie : à vérifier'}</span></div>`:'');
