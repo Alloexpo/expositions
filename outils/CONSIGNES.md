@@ -32,6 +32,9 @@ Pour Lyon, l'office de tourisme « Visiter Lyon » (visiterlyon.com, rubrique So
 ## Billetteries (automatique, rien à faire à la main)
 `hebdo.py` met à jour chaque semaine les billetteries des expositions en cours et à venir : statut « ouverte » dès que l'exposition a commencé ou commence dans les 2 jours ; lien manquant ou mort (404) cherché sur la page de l'exposition, sinon billetterie générale du lieu. Revendeurs (Tiqets, GetYourGuide…) exclus. Ce que le propriétaire a réglé dans la page Admin reste prioritaire. La page publique applique aussi la règle des 2 jours chaque jour.
 
+## Grands évènements annuels (automatique)
+`hebdo.py` propose aussi « À valider » l'édition suivante des Journées européennes du patrimoine et de la Fête des Lumières de Lyon, avec des dates calculées marquées « à confirmer » (liste dans `etat.json` → `recurrents`). Ne rien faire de plus pour ces fiches.
+
 ## Régions
 La veille couvre les villes de la liste ci-dessus. Fondation Vasarely et Château des ducs sont lus par leur liste officielle en JSON (WordPress). Limites connues : le Mucem annonce ses expositions « à partir du … » sans date de fin ; la page est relue chaque semaine et l’exposition remonte dès que la date de fin est publiée. Visiter Lyon refuse les robots : on ne le contourne pas (les musées lyonnais sont lus directement).
 

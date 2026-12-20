@@ -126,6 +126,11 @@ def main():
         if excl.search((x.get('pg') or '').lower()): continue
         if keep(x['t'], a, b, x['l']):
             cands.append(dict(t=x['t'], l=x['l'], v='Nantes', a=x['a'], b=x['b'], source=x.get('pg') or 'Agenda open data de Nantes Métropole', im=x.get('im') or '', px=x.get('px') or '', txt=(x.get('re') or '')[:700]))
+    # 4. Grands évènements annuels (Journées du patrimoine, Fête des Lumières) : édition suivante proposée « À valider »
+    try:
+        import recurrents
+        stats['evenements_annuels'] = recurrents.prochaines(data, adm, etat.get('recurrents'), today)
+    except Exception as e: stats['evenements_annuels'] = 'erreur : ' + str(e)[:120]
     # 4. Billetteries des expositions déjà publiées : statut (ouverte dès le début, ou 2 jours avant) et liens manquants ou morts
     try:
         import billets
