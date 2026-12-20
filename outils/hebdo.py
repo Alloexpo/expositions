@@ -87,7 +87,10 @@ def main():
     # 2. Sources en régions et hors Paris (sites des musées, offices de tourisme)
     lieux = etat.get('lieux', {})
     for s in etat.get('sources', []):
-        h = sources.fetch(s['url'])
+        if '/wp-json/' in s['url']:            # site WordPress : liste officielle des expositions en JSON (plus fiable que la page, construite en JavaScript)
+            try: h = ''.join(f'<a href="{_html.escape(x.get("link", ""))}">' for x in S.get(s['url'], timeout=30).json() if isinstance(x, dict))
+            except Exception: h = ''
+        else: h = sources.fetch(s['url'])
         if not h: continue
         try: motif = re.compile(s.get('motif') or r'expo', re.I)
         except re.error: continue
@@ -99,8 +102,8 @@ def main():
         for u in fresh:
             d = sources.detail(u)
             if not d: continue
+            if not d['title'] or not d['d0']: continue   # pas encore de dates (ex. Mucem, qui publie la date de fin plus tard) : on relira la page la semaine suivante
             vus[u] = today.isoformat()
-            if not d['title'] or not d['d0']: continue
             ven = s.get('lieu')
             if not ven:
                 c = [v for v in lieux.get(s['ville'], []) if v and v.lower() in d['text'].lower()]; ven = max(c, key=len) if c else None

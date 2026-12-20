@@ -57,6 +57,9 @@ def detail(u):
     title = h1 or re.split(r'\s+[|–-]\s+', _meta(t, 'og:title'))[0] or re.split(r'\s+[|–-]\s+', tt)[0]
     txt = _text(t); desc = _meta(t, 'og:description') or _meta(t, 'description')
     a, b = dates(desc + ' ' + txt[:6000])
+    m0 = re.search(r"(?i)\bà partir du\b", txt[:6000]); m1 = RX.search(txt[:6000])
+    if m0 and (not m1 or m0.start() < m1.start()) and not dates(desc)[0]:
+        a = b = None                                     # « À partir du … » sans date de fin (Mucem) : les autres dates de la page sont celles d'autres évènements
     img = _meta(t, 'og:image'); img = urllib.parse.urljoin(u, img) if img else ''
     m = re.search(r'(aHR0[A-Za-z0-9+/=]{20,})', img or '')          # offices de tourisme : vignette recadrée -> image d'origine (Apidae)
     if m:
