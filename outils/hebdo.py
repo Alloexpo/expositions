@@ -144,6 +144,9 @@ def main():
         json.dump(data, open(os.path.join(ROOT, 'data.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         stats['billetteries'] = sb
     except Exception as e: stats['billetteries'] = 'erreur : ' + str(e)[:120]
+    try:   # notes partagées (Supabase) : un appel par semaine garde le projet gratuit actif même sans visiteur
+        S.post('https://nvfvuilzppjbkiviskda.supabase.co/rest/v1/rpc/notes_totaux', json={}, timeout=20, headers={'apikey': 'sb_publishable_jJsb8dscIX0i_CzfRMsJ5w_he8_bNDP'})
+    except Exception: pass
     reste = max(0, len(cands) - MAXC); etat['attente'] = cands[MAXC:]; cands = cands[:MAXC]
     cut = (today - datetime.timedelta(days=500)).isoformat(); etat['vus'] = {u: d for u, d in vus.items() if d >= cut}; etat['derniere_recherche'] = today.isoformat()
     json.dump(etat, open(os.path.join(HERE, 'etat.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
