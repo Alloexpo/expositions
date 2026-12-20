@@ -30,6 +30,13 @@ textarea{min-height:150px;resize:vertical}label{display:block;font-size:12.5px;f
 .bar button{flex:1;max-width:420px;min-height:48px;font-size:15px}
 .pv{max-width:150px;border-radius:8px;display:block;margin-top:8px}
 .msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}.msg.e{background:#f6d5d2;color:#8a1c16}.msg.i{background:#e3ecd9;color:#234d2f}
+#stats .bx{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:18px}
+#stats .bx>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mut)}
+#stats .bx i{display:block;width:100%;max-width:46px;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}#stats .bx i.cur{background:#8a91cf}
+#stats .lb{display:flex;gap:6px;font-size:11px;color:var(--mut);margin-top:4px}#stats .lb span{flex:1;text-align:center;min-width:0;overflow:hidden;white-space:nowrap}
+#stats .bx.mini{height:70px;gap:2px}#stats .bx.mini i{max-width:none;border-radius:2px 2px 0 0}
+#stats table{width:100%;border-collapse:collapse;font-size:14px}#stats th,#stats td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}#stats th:first-child,#stats td:first-child{text-align:left}#stats th{font-size:12px;color:var(--mut);font-weight:600}
+#stats h3{font:700 16px Georgia,serif;margin:0 0 8px}.big{font:700 30px Georgia,serif}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="w">
@@ -45,6 +52,7 @@ textarea{min-height:150px;resize:vertical}label{display:block;font-size:12.5px;f
  <p class="st" id="help"></p>
  <input id="q" type="search" placeholder="Rechercher un titre ou un lieu…">
  <div id="list"></div>
+ <div id="stats" hidden></div>
  <div class="box"><button class="sm" id="bak">Télécharger une sauvegarde</button> <button class="sm no" id="out">Oublier le jeton sur cet appareil</button></div>
 </div>
 </div>
@@ -92,10 +100,34 @@ function view(){const X=new Set(ADM.x),A=new Map(ADM.a.map(n=>[n.id,n])),L=[];
  ADM.a.forEach(n=>{if(!D.items.some(o=>o.id==n.id))L.push({...n,_new:true})});return L}
 function draw(){const L=view(),q=$('q').value.toLowerCase().trim(),nN=L.filter(o=>o._nw).length,nM=L.filter(o=>o._m||o._k||o._x||o._new).length;
  $('st').textContent=`Version ${D.version} du ${fmt(D.date)} · ${D.items.length} expositions en cours ou à venir`;
- $('tabs').replaceChildren(...[['N',`À valider (${nN})`],['T','Toutes les expositions'],['M',`Mes modifications (${nM})`]].map(([k,l])=>el('button',{class:tab==k?'on':'',text:l,onclick:()=>{tab=k;draw()}})),el('button',{text:'+ Nouvelle',onclick:()=>edit(null)}));
+ $('tabs').replaceChildren(...[['N',`À valider (${nN})`],['T','Toutes les expositions'],['M',`Mes modifications (${nM})`],['S','📊 Statistiques']].map(([k,l])=>el('button',{class:tab==k?'on':'',text:l,onclick:()=>{tab=k;draw()}})),el('button',{text:'+ Nouvelle',onclick:()=>edit(null)}));
  let R=L.filter(o=>tab=='N'?o._nw:tab=='M'?(o._m||o._k||o._x||o._new):true).filter(o=>!q||(o.t+' '+o.l).toLowerCase().includes(q)).sort((a,b)=>(a.a||'').localeCompare(b.a||''));
- $('list').replaceChildren(...(R.length?R.slice(0,200).map(row):[el('p',{class:'st',text:tab=='N'?'Aucune proposition en attente. Pour modifier ou retirer une exposition, ouvrez « Toutes les expositions ».':'Rien à afficher.'})]));
- $('help').innerHTML=tab=='N'?'<b>Nouvelles propositions</b> : « ✓ Garder » les ajoute au site, « ✕ Écarter » les supprime pour toujours.':tab=='T'?'<b>Toutes les expositions du site</b> : sur chaque ligne, <b>Modifier</b> (texte, dates, lien, <b>affiche</b>) ou <b>Retirer</b>. Pensez à « Publier mes modifications » en bas.':'<b>Ce que vous avez changé</b> : rien n’est en ligne tant que vous n’avez pas appuyé sur « Publier mes modifications ».';const n=dirty();$('pub').disabled=!n;$('pub').textContent=n?'Publier mes modifications':'Rien à publier'}
+ const S=tab=='S';$('q').hidden=S;$('list').hidden=S;$('stats').hidden=!S;if(S)stats();
+ $('list').replaceChildren(...(S?[]:R.length?R.slice(0,200).map(row):[el('p',{class:'st',text:tab=='N'?'Aucune proposition en attente. Pour modifier ou retirer une exposition, ouvrez « Toutes les expositions ».':'Rien à afficher.'})]));
+ $('help').innerHTML=tab=='S'?'<b>Fréquentation du site</b> : nombre d’appareils différents venus chaque mois. Mesure anonyme, sans cookie ni donnée personnelle.':tab=='N'?'<b>Nouvelles propositions</b> : « ✓ Garder » les ajoute au site, « ✕ Écarter » les supprime pour toujours.':tab=='T'?'<b>Toutes les expositions du site</b> : sur chaque ligne, <b>Modifier</b> (texte, dates, lien, <b>affiche</b>) ou <b>Retirer</b>. Pensez à « Publier mes modifications » en bas.':'<b>Ce que vous avez changé</b> : rien n’est en ligne tant que vous n’avez pas appuyé sur « Publier mes modifications ».';const n=dirty();$('pub').disabled=!n;$('pub').textContent=n?'Publier mes modifications':'Rien à publier'}
+const SBU='https://nvfvuilzppjbkiviskda.supabase.co/rest/v1/rpc/',SBP='sb_publishable_jJsb8dscIX0i_CzfRMsJ5w_he8_bNDP';let ST=null,STerr='';
+try{localStorage.setItem('expo_moi','1')}catch(e){}
+const MN=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],ml=m=>MN[+m.slice(5)-1]+' '+m.slice(2,4).replace(/^/,'’'),nf=n=>new Intl.NumberFormat('fr-FR').format(n);
+async function stats(force){const box=$('stats');if(ST&&!force){sdraw();return}
+ box.replaceChildren(el('p',{class:'st',text:'Chargement…'}));
+ try{const r=await fetch(SBU+'stats_visites',{method:'POST',headers:{apikey:SBP,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error(r.status);const j=await r.json();ST={mois:Array.isArray(j.mois)?j.mois:[],jours:Array.isArray(j.jours)?j.jours:[],depuis:j.depuis||null};STerr=''}
+ catch(e){ST=null;STerr=String(e.message||e)}sdraw()}
+function sdraw(){const box=$('stats');
+ if(!ST){box.replaceChildren(el('div',{class:'box'},el('b',{text:'Statistiques pas encore activées'}),el('p',{class:'st',text:STerr=='404'||STerr=='400'?'Il reste à exécuter une fois le petit script « outils/supabase_visites.sql » dans Supabase (SQL Editor → Run).':'Impossible de joindre le service de mesure ('+STerr+').'}),el('button',{class:'sm',text:'Réessayer',onclick:()=>stats(true)})));return}
+ const M=ST.mois.map(m=>({mois:String(m.mois),v:+m.visiteurs||0,n:+m.visites||0})),cur=new Date().toLocaleDateString('sv').slice(0,7),mx=Math.max(1,...M.map(m=>m.v));
+ const last=M.length?M[M.length-1]:null,pm=M.length>1?M[M.length-2]:null;
+ const bars=el('div',{class:'bx'},...M.slice(-12).map(m=>el('div',{title:`${ml(m.mois)} : ${nf(m.v)} visiteurs`},el('span',{text:nf(m.v)}),el('i',{class:m.mois==cur?'cur':'',style:`height:${Math.max(2,Math.round(m.v/mx*100*.8))}%`}))));
+ const lab=el('div',{class:'lb'},...M.slice(-12).map(m=>el('span',{text:ml(m.mois)})));
+ const J=ST.jours,jm=Math.max(1,...J.map(j=>+j.visiteurs||0));
+ const days=el('div',{class:'bx mini'},...J.slice(-30).map(j=>el('div',{title:`${fmt(j.jour)} : ${nf(+j.visiteurs)} visiteurs`,style:'justify-content:flex-end'},el('i',{style:`height:${Math.max(3,Math.round((+j.visiteurs)/jm*100))}%`}))));
+ const tr=M.slice().reverse().map((m,i,a)=>{const p=a[i+1],d=p&&p.v?Math.round((m.v-p.v)/p.v*100):null;return el('tr',{},el('td',{text:ml(m.mois)+(m.mois==cur?' (en cours)':'')}),el('td',{text:nf(m.v)}),el('td',{text:nf(m.n)}),el('td',{text:d==null||m.mois==cur?'–':(d>0?'+':'')+d+' %'}))});
+ box.replaceChildren(
+  el('div',{class:'box'},el('div',{class:'st',style:'margin:0',text:last?(last.mois==cur?'Ce mois-ci':ml(last.mois)):'Visiteurs'}),el('div',{class:'big',text:last?nf(last.v):'0'}),el('div',{class:'st',style:'margin:0',text:last?(last.v>1?'visiteurs différents':'visiteur')+(pm?` · mois précédent : ${nf(pm.v)}`:''):'Aucune visite enregistrée pour l’instant.'})),
+  M.length?el('div',{class:'box'},el('h3',{text:'Visiteurs par mois'}),bars,lab):'',
+  J.length?el('div',{class:'box'},el('h3',{text:'30 derniers jours'}),days,el('p',{class:'st',style:'margin:6px 0 0',text:'Un trait = un jour (survolez pour le détail).'})):'',
+  M.length?el('div',{class:'box'},el('table',{},el('thead',{},el('tr',{},el('th',{text:'Mois'}),el('th',{text:'Visiteurs'}),el('th',{text:'Visites'}),el('th',{text:'vs mois préc.'}))),el('tbody',{},...tr))):'',
+  el('p',{class:'st',text:'Visiteurs = appareils différents dans le mois. Visites = un appareil compté une fois par jour. '+(ST.depuis?'Mesure active depuis le '+fmt(ST.depuis)+' (aucune donnée avant). ':'')+'Les appareils sur lesquels vous avez ouvert cette page Admin ne sont pas comptés.'}),
+  el('button',{class:'sm',text:'↻ Actualiser',onclick:()=>stats(true)}));}
 function imgSrc(im){return UP[im]?'data:image/jpeg;base64,'+UP[im]:okImg(im)?im:''}
 function row(o){const s=imgSrc(o.im),ac=[];
  if(o._x)ac.push(el('button',{class:'sm',text:'↩ Rétablir',onclick:()=>{ADM.x=ADM.x.filter(i=>i!=o.id);draw()}}));
