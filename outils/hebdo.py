@@ -109,6 +109,28 @@ def main():
             if len(title) < 4 or re.fullmatch(r"(?i)(les )?(év[èée]nements?|expositions?( en cours| à venir| temporaires| passées)?|agenda|programme|programmation|accueil.*|actualités?|à venir|en ce moment|bienvenue.*)", title): continue
             if keep(title, d['d0'], d['d1'], ven):
                 cands.append(dict(t=title, l=ven, v=s['ville'], a=d['d0'].isoformat(), b=d['d1'].isoformat(), source=u, im=d['img'], px='', txt=(d['desc'] or d['text'][:700])[:700]))
+    # 3. Agenda open data de Nantes Métropole (musées nantais dont les sites ne sont pas lisibles par un script)
+    try:
+        api = sources.scan_api_nantes(None, today, [], [], set(lieux.get('Nantes', [])))
+    except Exception: api = []
+    stats['api_nantes'] = 0
+    for x in api:
+        k = 'nantes-api:' + (x.get('pg') or x['t'])
+        if k in vus: stats['deja_vues'] += 1; continue
+        vus[k] = today.isoformat(); stats['api_nantes'] += 1
+        try: a, b = datetime.date.fromisoformat(x['a']), datetime.date.fromisoformat(x['b'])
+        except Exception: continue
+        if excl.search((x.get('pg') or '').lower()): continue
+        if keep(x['t'], a, b, x['l']):
+            cands.append(dict(t=x['t'], l=x['l'], v='Nantes', a=x['a'], b=x['b'], source=x.get('pg') or 'Agenda open data de Nantes Métropole', im=x.get('im') or '', px=x.get('px') or '', txt=(x.get('re') or '')[:700]))
+    # 4. Billetteries des expositions déjà publiées : statut (ouverte dès le début, ou 2 jours avant) et liens manquants ou morts
+    try:
+        import billets
+        bkt, sb = billets.maj(data, adm, today)
+        billets.ecrire_js(os.path.join(ROOT, 'billets.js'), bkt, today)
+        json.dump(data, open(os.path.join(ROOT, 'data.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        stats['billetteries'] = sb
+    except Exception as e: stats['billetteries'] = 'erreur : ' + str(e)[:120]
     reste = max(0, len(cands) - MAXC); etat['attente'] = cands[MAXC:]; cands = cands[:MAXC]
     cut = (today - datetime.timedelta(days=500)).isoformat(); etat['vus'] = {u: d for u, d in vus.items() if d >= cut}; etat['derniere_recherche'] = today.isoformat()
     json.dump(etat, open(os.path.join(HERE, 'etat.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

@@ -6,17 +6,21 @@ import re, datetime, urllib.parse, requests, html as _h
 import scan
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'Accept-Language': 'fr-FR,fr;q=0.9'}
 M = {'janvier': 1, 'février': 2, 'fevrier': 2, 'mars': 3, 'avril': 4, 'mai': 5, 'juin': 6, 'juillet': 7, 'août': 8, 'aout': 8,
-     'septembre': 9, 'octobre': 10, 'novembre': 11, 'décembre': 12, 'decembre': 12}
-MP = '|'.join(M)
-RX = re.compile(rf"(\d{{1,2}})(?:er)?\s*({MP})?\s*(\d{{4}})?\s*(?:au|–|-|>|jusqu'au)\s*(?:[a-zéû]+\s)?(\d{{1,2}})(?:er)?\s*({MP})\s*(\d{{4}})", re.I)
+     'septembre': 9, 'octobre': 10, 'novembre': 11, 'décembre': 12, 'decembre': 12,
+     'janv.': 1, 'janv': 1, 'févr.': 2, 'févr': 2, 'fevr.': 2, 'avr.': 4, 'avr': 4, 'juil.': 7, 'juil': 7, 'sept.': 9, 'sept': 9, 'oct.': 10, 'oct': 10, 'nov.': 11, 'nov': 11, 'déc.': 12, 'déc': 12, 'dec.': 12}
+MP = '|'.join(sorted((re.escape(k) for k in M), key=len, reverse=True))
+J = r"(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+)?"
+RX = re.compile(rf"{J}(\d{{1,2}})(?:er)?\s*({MP})?\s*(\d{{4}})?\s*(?:au|–|-|>|→|jusqu'au|jusqu’au)\s*{J}(\d{{1,2}})(?:er)?\s*({MP})\s*(\d{{4}})", re.I)
 RX2 = re.compile(r"(\d{1,2})[./](\d{1,2})[./](\d{2,4})\s*(?:au|–|-|>|→)\s*(\d{1,2})[./](\d{1,2})[./](\d{2,4})")
 def dates(txt):
+    spans = []
     for m in RX.finditer(txt):
         d0, m0, y0, d1, m1, y1 = m.groups(); m1 = M[m1.lower()]; y1 = int(y1); m0 = M[m0.lower()] if m0 else m1
         y0 = int(y0) if y0 else (y1 if m0 <= m1 else y1 - 1)
         try:
             a, b = datetime.date(y0, m0, int(d0)), datetime.date(y1, m1, int(d1))
             if 7 <= (b - a).days <= 500: return a, b
+            if 0 <= (b - a).days < 7: spans.append((a, b))
         except ValueError: pass
     for m in RX2.finditer(txt):
         g = [int(x) for x in m.groups()]; y0 = g[2] + 2000 if g[2] < 100 else g[2]; y1 = g[5] + 2000 if g[5] < 100 else g[5]
@@ -24,6 +28,10 @@ def dates(txt):
             a, b = datetime.date(y0, g[1], g[0]), datetime.date(y1, g[4], g[3])
             if 7 <= (b - a).days <= 500: return a, b
         except ValueError: pass
+    # agendas des offices de tourisme : une exposition y est découpée en semaines (« Du 16 au 20 septembre », « Du 23 au 27 »…)
+    if len(spans) >= 3:
+        a, b = min(x[0] for x in spans), max(x[1] for x in spans)
+        if 14 <= (b - a).days <= 500: return a, b
     return None, None
 def fetch(u):
     try:
@@ -39,11 +47,14 @@ def _meta(t, p):
 def _text(t):
     t = re.sub(r'(?is)<(script|style|nav|header|footer|noscript)[^>]*>.*?</\1>', ' ', t)
     return re.sub(r'\s+', ' ', _h.unescape(re.sub(r'<[^>]+>', ' ', t)))
+GENERIC = re.compile(r"^(accueil|bienvenue|home)\b|site (du |officiel)|^menu$", re.I)
 def detail(u):
     t = fetch(u)
     if not t: return None
-    h1 = re.search(r'(?is)<h1[^>]*>(.*?)</h1>', t); h1 = re.sub(r'\s+', ' ', _h.unescape(re.sub(r'<[^>]+>', ' ', h1.group(1)))).strip() if h1 else ''
-    title = h1 or re.split(r'\s+[|–-]\s+', _meta(t, 'og:title'))[0]
+    h1s = [re.sub(r'\s+', ' ', _h.unescape(re.sub(r'<[^>]+>', ' ', x))).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', t)]
+    h1 = next((x for x in h1s if x and not GENERIC.search(x)), '')     # certains sites mettent le nom du site dans un premier <h1>
+    tt = re.search(r'(?is)<title[^>]*>(.*?)</title>', t); tt = _h.unescape(re.sub(r'\s+', ' ', tt.group(1))).strip() if tt else ''
+    title = h1 or re.split(r'\s+[|–-]\s+', _meta(t, 'og:title'))[0] or re.split(r'\s+[|–-]\s+', tt)[0]
     txt = _text(t); desc = _meta(t, 'og:description') or _meta(t, 'description')
     a, b = dates(desc + ' ' + txt[:6000])
     img = _meta(t, 'og:image'); img = urllib.parse.urljoin(u, img) if img else ''
