@@ -120,6 +120,6 @@ def maj(data, adm, today=None):
     return out, st
 
 
-def ecrire_js(path, bkt, today):
-    js = json.dumps(bkt, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-    open(path, 'w', encoding='utf-8').write(f'/* Billetteries mises à jour automatiquement le {today.isoformat()} (outils/billets.py) */\nwindow.BKT={js};\n')
+def ecrire_js(path, bkt, today, vis=None):
+    J = lambda x: json.dumps(x or {}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    open(path, 'w', encoding='utf-8').write(f'/* Billetteries et visuels mis à jour automatiquement le {today.isoformat()} (outils/billets.py, outils/recurrents.py) */\nwindow.BKT={J(bkt)};\nwindow.VIS={J(vis)};\n')

@@ -135,7 +135,12 @@ def main():
     try:
         import billets
         bkt, sb = billets.maj(data, adm, today)
-        billets.ecrire_js(os.path.join(ROOT, 'billets.js'), bkt, today)
+        try:
+            import recurrents
+            vis = recurrents.visuels(data, adm, ROOT, etat.get('visuels'), today); etat['visuels'] = vis
+            stats['visuels_officiels'] = len(vis)
+        except Exception as e: vis = etat.get('visuels'); stats['visuels_officiels'] = 'erreur : ' + str(e)[:120]
+        billets.ecrire_js(os.path.join(ROOT, 'billets.js'), bkt, today, vis)
         json.dump(data, open(os.path.join(ROOT, 'data.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         stats['billetteries'] = sb
     except Exception as e: stats['billetteries'] = 'erreur : ' + str(e)[:120]

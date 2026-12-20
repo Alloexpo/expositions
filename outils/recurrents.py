@@ -49,3 +49,49 @@ def prochaines(data, adm, recurrents, today=None, horizon=330):
 
 
 MOIS = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+
+
+# — Visuels officiels des grands évènements : on reprend l'affiche de l'édition dès que le site officiel la publie —
+import re, io, json, hashlib, urllib.parse, html as _h
+UA = {'User-Agent': 'Alloexpo-bot/1.0 (+https://alloexpo.github.io/expositions/)'}
+
+
+def _og(pg):
+    import requests
+    try:
+        r = requests.get(pg, headers=UA, timeout=25)
+        if r.status_code != 200: return '', ''
+        t = r.text
+        g = lambda p: (re.search(rf'<meta[^>]+(?:property|name)="{p}"[^>]+content="([^"]*)"', t) or re.search(rf'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="{p}"', t))
+        im, ti = g('og:image'), g('og:title')
+        return (urllib.parse.urljoin(r.url, _h.unescape(im.group(1))) if im else ''), (_h.unescape(ti.group(1)) if ti else '')
+    except Exception:
+        return '', ''
+
+
+def visuels(data, adm, root, deja, today=None):
+    """Pour chaque évènement à venir ou en cours dont le titre porte une année (« Fête des Lumières 2027 »),
+    lit l'image de partage (og:image) de sa page officielle ; si cette image ou le titre de la page mentionne la même année
+    et qu'elle est nouvelle, elle est téléchargée (WebP, 880 px) et remplace le visuel. Renvoie {id: chemin} pour billets.js.
+    Les visuels réglés à la main dans la page Admin restent prioritaires."""
+    import requests
+    from PIL import Image
+    today = today or datetime.date.today(); E = adm.get('e') or {}; out = dict(deja or {})
+    for it in data.get('items', []):
+        y = re.search(r'\b(20\d\d)\b', it.get('t', ''))
+        if not (it.get('ev') or 'Évènement' in (it.get('tg') or [])) or not y or it.get('b', '') < today.isoformat() or not it.get('pg') or 'im' in (E.get(it['id']) or {}):
+            continue
+        u, ti = _og(it['pg'])
+        if not u or u == it.get('src') or not (y.group(1) in u or y.group(1) in ti):
+            continue
+        try:
+            pic = Image.open(io.BytesIO(requests.get(u, headers=UA, timeout=40).content)).convert('RGB')
+            if pic.width < 300: continue
+            if pic.width > 880: pic = pic.resize((880, round(pic.height * 880 / pic.width)), Image.LANCZOS)
+            buf = io.BytesIO(); pic.save(buf, 'WEBP', quality=74, method=6)
+            name = 'img/' + hashlib.sha1(buf.getvalue()).hexdigest()[:16] + '.webp'
+            open(f'{root}/{name}', 'wb').write(buf.getvalue())
+            it['im'], it['src'] = name, u; out[it['id']] = name
+        except Exception:
+            continue
+    return out
