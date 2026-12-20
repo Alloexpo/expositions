@@ -282,6 +282,8 @@ h3{letter-spacing:-.005em}
 .hc span{font-size:13px;line-height:1}
 .hc.bump{animation:hcb .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes hcb{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.srh{margin:12px 2px 4px;color:var(--mut);font-size:13.5px;line-height:1.5}.srh b{color:var(--ink)}.srh .btn{margin-left:6px}
+.srg{margin:18px 2px 8px;font:600 16px Fraunces,Georgia,serif;color:var(--ink)}
 </style></head><body><div class="w">
 <header class="hd"><div class="brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#f4ead8"/><circle cx="27" cy="29" r="17" fill="#27308c"/><circle cx="39" cy="38" r="11" fill="#d8432e" fill-opacity=".92"/><circle cx="46" cy="17" r="5.5" fill="#f0b429"/><path d="M9 54 52 9" stroke="#1d1420" stroke-width="2.6" stroke-linecap="round"/><path d="M12 14h13" stroke="#1d1420" stroke-width="2.2" stroke-linecap="round"/></svg><div><h1>Alloexpo</h1><p class="tl">Expositions d’ici et d’ailleurs</p></div></div><button class="ic" id="th" aria-label="Changer de thème">☀️</button></header><div class="hrow"><div class="tri"><i></i><i></i><i></i></div><div class="now" id="now"><div class="dt"><span id="today"></span><span class="dot">·</span><span id="clock"></span></div><span id="fsb"></span><span id="ver" class="ver"></span></div></div><div class="sub" id="sub"></div><div id="alert"></div><div id="nojs" class="nojs"><b>Cette page est interactive.</b> L’aperçu de fichiers de votre téléphone ne l’exécute pas : ouvrez-la dans Safari ou Chrome (bouton Partager → « Ouvrir dans Safari »), ou utilisez le lien en ligne.</div>
 <div class="top"><input id="q" type="search" placeholder="Rechercher un titre, un lieu, un tag…">
@@ -440,6 +442,16 @@ $('cddl').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopProp
 document.addEventListener('click',e=>{if(!e.target.closest('#cdd'))$('cddl').hidden=true});$('fV').value='Paris';cityUI();
 const buildTg=()=>{$('tg').innerHTML=TAGS.map(t=>`<button data-act="f" data-t="${esc(t)}" class="${sel.has(t)?'on':''}" style="--c:${CV(t)}">${esc(t)}</button>`).join('')};buildTg();
 $('leg').open=ld('expo_leg',MQ.matches?false:true);$('leg').ontoggle=()=>sv('expo_leg',$('leg').open);
+const nz=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’'`]/g,' ').replace(/\s+/g,' ');
+const qre=(w,full)=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(full?'($|[^a-z0-9])':''));
+function qtxt(txt,nq){const f=nz(txt);return nq.split(' ').filter(Boolean).every(w=>qre(w).test(f))}
+function qsc(o,nq){const W=nq.split(' ').filter(Boolean);if(!W.length)return 1;
+ const F=o._n||(o._n=[[nz(o.t),100],[nz((tgs(o)||[]).join(' ')),80],[nz(o.l),60],[nz(o.v),50],[nz(o.re),15]]);let tot=0;
+ for(const w of W){let b=0;const r1=qre(w,1),r2=qre(w);for(const[f,sc]of F){if(r1.test(f))b=Math.max(b,sc);else if(b<sc*.6&&r2.test(f))b=Math.max(b,sc*.6)}if(!b)return 0;tot+=b}return tot}
+function searchRes(nq){const V=$('fV').value,C=[],U=[],oth={};
+ DATA.forEach(o=>{if(dec[o.id]=='drop'||o.st=='T')return;const sc=qsc(o,nq);if(!sc)return;
+  if(!(!V||o.nat||(V=='Paris'?o.pr:o.v==V))){const c=o.pr?'Paris':o.v;oth[c]=(oth[c]||0)+1;return}(o.st=='C'?C:U).push([o,sc])});
+ C.sort((a,b)=>b[1]-a[1]||a[0].d1-b[0].d1);U.sort((a,b)=>b[1]-a[1]||a[0].d0-b[0].d0);return{C:C.map(x=>x[0]),V:U.map(x=>x[0]),oth}}
 function keep(o,t){const q=$('q').value.toLowerCase().trim(),V=$('fV').value;
  if(dec[o.id]=='drop')return false;
  if(t=='W'){if(!wt[o.id]||o.st=='T')return false}else if(t=='T'){if(o.st!='T'||o.d1.getFullYear()!=yr)return false}else if(o.st!=t)return false;
@@ -447,25 +459,32 @@ function keep(o,t){const q=$('q').value.toLowerCase().trim(),V=$('fV').value;
   if(qf.has('s')&&dd(T0,o.d1)>14)return false;if(qf.has('n')&&!R.some(isN))return false;if(qf.has('g')&&!R.some(r=>isG(r)&&r.te!='n'))return false}
  if(V&&t!='W'&&!o.nat&&!(V=='Paris'?o.pr:o.v==V))return false;
  if(sel.size){const T=tgs(o);if(![...sel].some(x=>T.includes(x)))return false}
- return!q||(o.t+' '+o.l+' '+tgs(o).join(' ')+' '+o.re).toLowerCase().includes(q)}
+ return!q||qsc(o,nz(q))>0}
 function render(){
  const yrs=[...new Set(DATA.filter(o=>o.st=='T').map(o=>o.d1.getFullYear()))].sort().reverse();
- const isM=tab=='M',isNt=tab=='N';if(!isM)LT=tab;if(tab=='T')loadT();
+ const isM=tab=='M',isNt=tab=='N',qs=nz($('q').value).trim(),SM=!!qs&&!isM,SR=SM?searchRes(qs):null;if(!isM)LT=tab;if(tab=='T')loadT();
  $('seg').innerHTML=`<button data-act="tab" data-k="${LT}" class="${isM?'':'on'}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Liste</button><button data-act="tab" data-k="M" class="${isM?'on':''}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Carte</button>`;
  $('tabs').hidden=isM;$('mtabs').hidden=isM;
  const nW=DATA.filter(o=>wt[o.id]&&o.st!='T').length;
- $('mtabs').innerHTML=[['C','En ce moment'],['V','À venir']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${tab==k?'on':''}">${l}<i>${DATA.filter(o=>keep(o,k)).length}</i></button>`).join('');
- $('tabs').innerHTML=[['W',`Mes envies${nW?' · '+nW:''}`],['N','🌙 Les nocturnes']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${tab==k?'on':''}">${l}</button>`).join('')+
- `<select id="ar" class="${tab=='T'?'on':''}"><option value="">Archives ▾</option>${yrs.map(y=>`<option value="${y}"${tab=='T'&&yr==y?' selected':''}>Terminées en ${y}</option>`).join('')}</select>`;
+ $('mtabs').innerHTML=[['C','En ce moment'],['V','À venir']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${!SM&&tab==k?'on':''}">${l}<i>${SM?SR[k].length:DATA.filter(o=>keep(o,k)).length}</i></button>`).join('');
+ $('tabs').innerHTML=[['W',`Mes envies${nW?' · '+nW:''}`],['N','🌙 Les nocturnes']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${!SM&&tab==k?'on':''}">${l}</button>`).join('')+
+ `<select id="ar" class="${!SM&&tab=='T'?'on':''}"><option value="">Archives ▾</option>${yrs.map(y=>`<option value="${y}"${tab=='T'&&yr==y?' selected':''}>Terminées en ${y}</option>`).join('')}</select>`;
  $('ar').onchange=e=>{if(e.target.value){tab='T';yr=e.target.value}else tab='C';render()};
  document.querySelectorAll('#tg button').forEach(b=>b.classList.toggle('on',sel.has(b.dataset.t)));flL();
  $('rs').disabled=!sel.size;$('rs').textContent='↺ Réinitialiser les tags'+(sel.size?` (${sel.size})`:'');
  subUI();alerts();
  const IC={C:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',V:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',W:'<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',N:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',M:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
- $('bn').innerHTML=[['C','En cours'],['V','À venir'],['W','Envies'],['N','Nocturnes'],['M','Carte']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${tab==k?'on':''}"${tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${k=='W'&&nW?`<i>${nW}</i>`:''}</button>`).join('');
- const sq=tab=='C'||tab=='W';$('qf').hidden=!sq;if(sq)$('qf').innerHTML=[['s','⏳ Bientôt fini'],['n','🌙 Nocturne ce soir'],['g','🎟 Gratuit aujourd’hui'],['p','📍 Près de moi']].map(([k,l])=>`<button data-act="qf" data-k="${k}" class="${(k=='p'?!!POS:qf.has(k))?'on':''}" aria-pressed="${k=='p'?!!POS:qf.has(k)}">${l}</button>`).join('');
- $('list').hidden=isM;$('mapw').hidden=!isM;$('leg').hidden=isM||isNt;
+ $('bn').innerHTML=[['C','En cours'],['V','À venir'],['W','Envies'],['N','Nocturnes'],['M','Carte']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${!SM&&tab==k?'on':''}"${!SM&&tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${k=='W'&&nW?`<i>${nW}</i>`:''}</button>`).join('');
+ const sq=tab=='C'||tab=='W';$('qf').hidden=!sq||SM;if(sq)$('qf').innerHTML=[['s','⏳ Bientôt fini'],['n','🌙 Nocturne ce soir'],['g','🎟 Gratuit aujourd’hui'],['p','📍 Près de moi']].map(([k,l])=>`<button data-act="qf" data-k="${k}" class="${(k=='p'?!!POS:qf.has(k))?'on':''}" aria-pressed="${k=='p'?!!POS:qf.has(k)}">${l}</button>`).join('');
+ $('list').hidden=isM;$('mapw').hidden=!isM;$('leg').hidden=isM||isNt||SM;
  if(isM){drawMap();return}
+ if(SM){const q0=$('q').value.trim(),n=SR.C.length+SR.V.length,oc=Object.entries(SR.oth),no=oc.reduce((a,x)=>a+x[1],0);let h='';
+  if(n)h+=`<div class="srh"><b>${n}</b> résultat${n>1?'s':''} pour « ${esc(q0)} », tous onglets confondus</div>`;
+  if(SR.C.length)h+=`<div class="srg">En ce moment · ${SR.C.length}</div>`+SR.C.slice(0,100).map(card).join('');
+  if(SR.V.length)h+=`<div class="srg">À venir · ${SR.V.length}</div>`+SR.V.slice(0,100).map(card).join('');
+  if(no)h+=`<div class="srh">${n?'':'Aucun résultat ici. '}${no} résultat${no>1?'s':''} dans d’autres villes (${oc.map(x=>esc(x[0])+' '+x[1]).join(', ')}) <button class="btn" data-act="qall">Voir toutes les villes</button></div>`;
+  if(!n&&!no)h=`<div class="empty">Aucun résultat pour « ${esc(q0)} ».</div>`;
+  $('list').innerHTML=h;syncSheet();return}
  if(isNt){$('list').innerHTML=nocUI();return}
  const L=DATA.filter(o=>keep(o,tab));
  L.sort((a,b)=>tab=='W'?a.d1-b.d1:tab=='V'?a.d0-b.d0:tab=='T'?b.d1-a.d1:a.d1-b.d1);
@@ -473,7 +492,7 @@ function render(){
  $('list').innerHTML=L.length?L.slice(0,150).map(card).join(''):(tab=='W'?'<div class="empty">Touchez le marque-page d’une fiche pour la garder ici. Vous serez prévenu 14 jours avant sa fermeture.</div>':'<div class="empty">Rien à afficher avec ces filtres.</div>');syncSheet()}
 function nocUI(){const V=$('fV').value,q=$('q').value.toLowerCase().trim(),d=addD(T0,nd),R=NOC.filter(r=>rIn(r,V));
  const exAt=(r,day)=>DATA.filter(o=>(r.ls||[]).includes(o.l)&&dec[o.id]!='drop'&&!o.nat&&o.d0<=day&&o.d1>=day).sort((a,b)=>a.d1-b.d1);
- const hit=(l,ex)=>!q||(l+' '+ex.map(o=>o.t).join(' ')).toLowerCase().includes(q);
+ const nq=nz(q),hit=(l,ex)=>!q||qtxt(l+' '+ex.map(o=>o.t).join(' '),nq);
  const city=r=>r.pr?'':r.v;
  const chips=Array.from({length:7},(_,i)=>{const x=addD(T0,i),n=new Set(R.filter(r=>isN(r)&&onDay(r,x)).map(r=>r.l)).size,fs=isFS(x);
   return`<button data-act="nday" data-d="${i}" class="${i==nd?'on':''}${fs?' fsb':''}"><small>${i==0?'aujourd’hui':i==1?'demain':esc(JR[x.getDay()].slice(0,3)+'.')}</small><b>${num(x.getDate())}</b><small>${n?n+' 🌙':'—'}</small>${fs?'<em>gratuit</em>':''}</button>`}).join('');
@@ -498,8 +517,9 @@ function nocUI(){const V=$('fV').value,q=$('q').value.toLowerCase().trim(),d=add
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  if(b){const a=b.dataset.act,id=b.dataset.id;
   if(b.tagName=='A')e.preventDefault();
-  if(a=='tab'){tab=b.dataset.k;if(MQ.matches){open.clear();window.scrollTo(0,0)}render()}
-  else if(a=='close'){open.delete(id);const c=b.closest('.card');if(c)c.classList.remove('open');syncSheet()}
+  if(a=='tab'){$('q').value='';tab=b.dataset.k;if(MQ.matches){open.clear();window.scrollTo(0,0)}render()}
+  else if(a=='qall'){$('fV').value='';cityUI();render()}
+   else if(a=='close'){open.delete(id);const c=b.closest('.card');if(c)c.classList.remove('open');syncSheet()}
   else if(a=='share'){share(id)}
   else if(a=='qf'){const k=b.dataset.k;if(k!='p'){qf.has(k)?qf.delete(k):qf.add(k);render()}else if(POS){POS=null;render()}else if(!navigator.geolocation)toast('La position n’est pas disponible sur cet appareil.');else navigator.geolocation.getCurrentPosition(p=>{POS=[p.coords.latitude,p.coords.longitude];render()},()=>toast('Position indisponible ici. « Près de moi » fonctionne quand la page est ouverte directement dans Safari.'),{timeout:9000,maximumAge:120000})}else if(a=='f'){const t=b.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);render()}
   else if(a=='noc'){tab='N';nd=+b.dataset.d||0;render();$('tabs').scrollIntoView({block:'nearest'})}else if(a=='nday'){nd=+b.dataset.d||0;render()}
@@ -543,7 +563,7 @@ let GEO=null,MAP=null,ML=null,VL=null;
 function mapItems(){const q=$('q').value.toLowerCase().trim(),R='';
  return DATA.filter(o=>{if(o.st!='C'||!o.ll||dec[o.id]=='drop')return false;if(R&&rt(o)!=RL[R])return false;
   if(sel.size){const T=tgs(o);if(![...sel].some(t=>T.includes(t)))return false}
-  return!q||(o.t+' '+o.l+' '+tgs(o).join(' ')+' '+o.re).toLowerCase().includes(q)})}
+  return!q||qsc(o,nz(q))>0})}
 const REG={paris:{n:'à Paris et en petite couronne',fit:[[48.83,2.25],[48.89,2.42]],max:[[48.55,1.95],[49.15,2.85]]},
  paca:{n:'à Aix-en-Provence et Marseille',fit:[[43.25,5.33],[43.55,5.48]],max:[[43.10,5.05],[43.80,5.75]],sea:1},
  nantes:{n:'à Nantes',fit:[[47.198,-1.58],[47.232,-1.525]],max:[[47.10,-1.75],[47.35,-1.35]]},
