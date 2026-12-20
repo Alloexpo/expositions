@@ -253,6 +253,24 @@ h3{letter-spacing:-.005em}
 #mtabs{display:grid}/* le nom .mt sert aussi aux fiches : sans cette ligne, « En ce moment / À venir » disparaissait sur ordinateur */
 
 .rt button{position:relative;opacity:1;filter:none}.rt button .e{display:inline-block;opacity:.5;filter:grayscale(.6)}.rt button.on .e{opacity:1;filter:none}.rt .nb{position:absolute;top:0;right:0;margin:0;transform:translate(45%,-45%);min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--accb);color:#fff;font:700 9.5px/15px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card);pointer-events:none}
+#pp{position:fixed;inset:0;z-index:9999;background:rgba(8,10,30,.7);display:flex;align-items:center;justify-content:center;padding:20px;animation:ppf .25s ease-out}
+#pp .ppc{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-align:center;color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.5);animation:ppu .3s ease-out}
+#pp .ppH{background-color:#1f2670;background-repeat:no-repeat;background-position:right -6px top 8px;background-size:auto 70%;padding:20px 20px 22px;text-align:left}
+#pp .ppM{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+#pp .ppM svg{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:0 3px 10px rgba(10,5,30,.4)}
+#pp .ppN{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;color:#f0b429}
+#pp h2{margin:0;font:700 29px/1.12 Fraunces,Georgia,serif;letter-spacing:-.01em;color:#fff7ea;max-width:230px}
+#pp .ppB{padding:22px 22px 18px}
+#pp .ppE{display:flex;justify-content:center;gap:9px;margin:2px 0 20px}
+#pp .ppE span{position:relative;width:44px;height:44px;border-radius:50%;background:var(--chip);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+#pp .ppE span.d{font-size:16px}
+#pp .ppE i{position:absolute;top:-5px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font:700 10.5px/18px Inter,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px var(--card)}
+#pp .ppT{font:500 18px/1.35 Fraunces,Georgia,serif;margin:0 0 10px}
+#pp .ppX{font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:var(--mut);margin:0 0 20px}
+#pp button.ppK{display:block;box-shadow:none;width:100%;border:0;border-radius:999px;padding:13px 16px;font:600 15px Inter,system-ui,sans-serif;background:var(--acc);color:#fff;cursor:pointer}
+#pp button.ppL{display:block;width:100%;background:none;border:0;border-radius:999px;box-shadow:none;color:var(--mut);font:500 13px Inter,system-ui,sans-serif;margin:6px 0 0;padding:10px}#pp .ppc{outline:none}#pp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@keyframes ppf{from{opacity:0}to{opacity:1}}@keyframes ppu{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#pp,#pp .ppc{animation:none}}
 </style></head><body><div class="w">
 <header class="hd"><div class="brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#f4ead8"/><circle cx="27" cy="29" r="17" fill="#27308c"/><circle cx="39" cy="38" r="11" fill="#d8432e" fill-opacity=".92"/><circle cx="46" cy="17" r="5.5" fill="#f0b429"/><path d="M9 54 52 9" stroke="#1d1420" stroke-width="2.6" stroke-linecap="round"/><path d="M12 14h13" stroke="#1d1420" stroke-width="2.2" stroke-linecap="round"/></svg><div><h1>Alloexpo</h1><p class="tl">Expositions d’ici et d’ailleurs</p></div></div><button class="ic" id="th" aria-label="Changer de thème">☀️</button></header><div class="hrow"><div class="tri"><i></i><i></i><i></i></div><div class="now" id="now"><div class="dt"><span id="today"></span><span class="dot">·</span><span id="clock"></span></div><span id="fsb"></span><span id="ver" class="ver"></span></div></div><div class="sub" id="sub"></div><div id="alert"></div><div id="nojs" class="nojs"><b>Cette page est interactive.</b> L’aperçu de fichiers de votre téléphone ne l’exécute pas : ouvrez-la dans Safari ou Chrome (bouton Partager → « Ouvrir dans Safari »), ou utilisez le lien en ligne.</div>
 <div class="top"><input id="q" type="search" placeholder="Rechercher un titre, un lieu, un tag…">
@@ -334,6 +352,17 @@ function vote(id,v){v=EMO.has(v)?v:'';const p=uv[id]||'';if(p===v)return;const c
 setTimeout(async()=>{if(/^https?:$/.test(location.protocol)){if(!ld('expo_vsync',0)){const J=Object.entries(ur).filter(([id,v])=>EMO.has(v)&&!uv[id]);for(const[id,v]of J){uv[id]=v;try{await sbCall('noter',{p_item:id,p_appareil:devId,p_emoji:v})}catch(e){}}sv('expo_vote',uv);sv('expo_vsync',1)}loadNT();setInterval(()=>{if(!document.hidden)loadNT()},120000)}},50);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&/^https?:$/.test(location.protocol))loadNT()});
 setTimeout(()=>{try{if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.|\[::1\])/.test(location.hostname)||navigator.webdriver||localStorage.getItem('expo_moi'))return;const j=new Date().toLocaleDateString('sv');if(localStorage.getItem('expo_visit')===j)return;sbCall('visite',{p_appareil:devId}).then(r=>{if(r.ok)localStorage.setItem('expo_visit',j)}).catch(()=>{})}catch(e){}},1500);
+setTimeout(()=>{try{const F=/[?&]popup\b/.test(location.search);if(!F&&(!/^https?:$/.test(location.protocol)||localStorage.getItem('expo_pop1')))return;if(document.getElementById('pp'))return;
+const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const E=[['❤️',12],['🙂🙂',7],['🙂',3],['😐',0],['😵‍💫',1]],P=mk('div');P.id='pp';P.setAttribute('role','dialog');P.setAttribute('aria-modal','true');P.setAttribute('aria-labelledby','pph');
+const c=mk('div','ppc'),h=mk('div','ppH'),m=mk('div','ppM'),lg=document.querySelector('header.hd .mk');
+try{const hd=document.querySelector('header.hd');if(hd){const g=getComputedStyle(hd);if(g.backgroundImage&&g.backgroundImage!='none')h.style.backgroundImage=g.backgroundImage;if(g.backgroundColor)h.style.backgroundColor=g.backgroundColor}}catch(e){}
+if(lg)m.append(lg.cloneNode(true));m.append(mk('div','ppN','NOUVEAUTÉ'));const t=mk('h2','','Il se passe quelque chose\u00a0!');t.id='pph';h.append(m,t);
+const b=mk('div','ppB'),e=mk('div','ppE');E.forEach(([x,n])=>{const s=mk('span',x.length>2&&x!='😵‍💫'?'d':'',x);if(n)s.append(mk('i','',n));e.append(s)});
+const ok=mk('button','ppK','Je vais réagir\u00a0!'),lt=mk('button','ppL','Plus tard');
+const X=()=>{try{if(!F)localStorage.setItem('expo_pop1','1')}catch(e){}document.removeEventListener('keydown',K);P.remove()},K=ev=>{if(ev.key=='Escape')X()};
+ok.onclick=X;lt.onclick=X;P.addEventListener('click',ev=>{if(ev.target===P)X()});document.addEventListener('keydown',K);
+b.append(e,mk('p','ppT','Les réactions deviennent collectives.'),mk('p','ppX','Quand vous notez une exposition ou un évènement, votre choix s’ajoute à celui des autres visiteurs : une petite pastille indique combien de personnes ont réagi comme vous.'),ok,lt);c.append(h,b);P.append(c);c.tabIndex=-1;document.body.append(P);c.focus({preventScroll:true})}catch(e){}},(/[?&]popup\b/.test(location.search)?600:4500));
 
 $('today').textContent=cap(fd(T0))+' '+T0.getFullYear();$('ver').textContent='version '+(META.v||'')+' ('+P(META.maj).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+')';
 if(isFS(T0)){$('now').classList.add('fsd');$('fsb').innerHTML='<span class="fs">1er dimanche du mois · musées gratuits</span>'}
