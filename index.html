@@ -448,7 +448,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
   else if(a=='noc'){tab='N';nd=+b.dataset.d||0;render();$('tabs').scrollIntoView({block:'nearest'})}else if(a=='nday'){nd=+b.dataset.d||0;render()}
   else if(a=='want'){wt[id]?delete wt[id]:(wt[id]=1);sv('expo_want',wt);render();alerts()}
   else if(a=='addtag'){addingTag=id;render()}else if(a=='rmtag'){const t=b.dataset.t;ut[id]=(ut[id]||[]).filter(x=>x!==t);if(!ut[id].length)delete ut[id];sv('expo_utags',ut);render()}
-  else if(a=='rate'){const v=b.dataset.v;ur[id]=(rt({id:id,r:(DATA.find(x=>x.id==id)||{}).r})==v)?'-':v;sv('expo_rate',ur);vote(id,ur[id]==='-'?'':ur[id]);open.add(id);render()}
+  else if(a=='rate'){const v=b.dataset.v;ur[id]=(rt({id:id,r:(DATA.find(x=>x.id==id)||{}).r})==v&&(ur[id]!==undefined||uv[id]===v))?'-':v;sv('expo_rate',ur);vote(id,ur[id]==='-'?'':ur[id]);open.add(id);render()}
   else if(a=='keep'){if(confirm('Garder définitivement cette exposition ? Elle ne sera plus proposée à la validation.')){dec[id]='keep';sv('expo_dec',dec);render()}}else if(a=='drop'){dec[id]='drop';sv('expo_dec',dec);render()}else if(a=='undo'){delete dec[id];sv('expo_dec',dec);render()}
   e.stopPropagation();return}
  const g=e.target.closest('[data-go]');if(g&&!e.target.closest('.leaflet-popup')){e.preventDefault();goCard(g.dataset.go);return}
