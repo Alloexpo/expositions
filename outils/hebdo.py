@@ -78,6 +78,7 @@ def main():
         px = (re.findall(r'Tarifs?\s*:\s*([^.]{0,80})', x) or [''])[0].strip()
         return dict(u=u, t=title, l=lieu, d0=d0, d1=d1, im=g(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"'), txt=pres[:700], px=px, slug=u.split('/')[2])
     with cf.ThreadPoolExecutor(8) as ex: res = list(ex.map(offi, new))
+    stats['offi_pages_illisibles'] = sum(1 for x in res if not x)
     for u, x in zip(new, res):
         if not x: continue                      # échec réseau : on réessaiera la semaine suivante
         vus[u] = today.isoformat()
@@ -91,7 +92,7 @@ def main():
             try: h = ''.join(f'<a href="{_html.escape(x.get("link", ""))}">' for x in S.get(s['url'], timeout=30).json() if isinstance(x, dict))
             except Exception: h = ''
         else: h = sources.fetch(s['url'])
-        if not h: continue
+        if not h: stats.setdefault('sources_illisibles', []).append(s.get('nom') or s['url']); continue
         try: motif = re.compile(s.get('motif') or r'expo', re.I)
         except re.error: continue
         links = []

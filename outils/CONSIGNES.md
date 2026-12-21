@@ -13,7 +13,7 @@ But : proposer au propriétaire, dans l'onglet « À valider » de la page Admin
    - `im_url` : le champ `im` du candidat (une affiche Offi convient).
    - `v` : « Paris » pour Paris intra-muros ; sinon la commune.
 5. `python3 outils/ajouter.py`, puis `git add -A && git commit -m "Hebdo : N proposition(s)" && git push`.
-6. Répondre par un message court : le nombre de propositions, puis une ligne par exposition (titre, lieu, dates), et rappeler qu'elles attendent dans la page Admin : https://alloexpo.github.io/expositions/admin.html
+6. Répondre par un message court : le nombre de propositions, puis une ligne par exposition (titre, lieu, dates), ajouter une ligne si `sources_illisibles` ou `offi_pages_illisibles` (affichés par hebdo.py) ne sont pas vides, en nommant les sources qui n'ont pas répondu, et rappeler qu'elles attendent dans la page Admin : https://alloexpo.github.io/expositions/admin.html
 
 ## Goûts du propriétaire
 Retenir : grandes expositions des musées et institutions reconnus (beaux-arts, histoire, photographie, mode, arts décoratifs, sciences, civilisations, cinéma, littérature) à Paris intra-muros, et dans les villes suivies : Marseille, Aix-en-Provence, Nantes, Lille, Lyon, Deauville, Versailles, Giverny, Saint-Germain-en-Laye, Pontoise, Le Bourget.
