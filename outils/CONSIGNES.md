@@ -9,6 +9,7 @@ But : proposer au propriétaire, dans l'onglet « À valider » de la page Admin
 4. Pour chaque candidat retenu, écrire une fiche dans `outils/a_ajouter.json` (liste JSON) :
    `{"t": titre, "l": lieu, "v": ville, "a": "AAAA-MM-JJ", "b": "AAAA-MM-JJ", "tg": [1 à 2 tags pris dans data.json → "tags"], "px": tarif ou "À confirmer", "du": durée de visite estimée, "pg": page de l'exposition, "bk_url": lien de billetterie si connu, "re": résumé, "im_url": affiche}`
    - `re` : 70 à 110 mots, en français, rédigé avec ses propres mots à partir du champ `txt`, ton d'un guide cultivé ; ne citer ni commissaires ni mécènes ; ne rien inventer.
+   - Si le `txt` d'un candidat qui correspond aux goûts est vide, réduit à une ligne ou inutilisable (menu du site, etc.) : ne pas l'écarter pour cette raison. Faire au plus UNE recherche web pour trouver sa présentation (site du lieu, office de tourisme) et rédiger `re` à partir de celle-ci. Si rien n'est trouvé, le retenir quand même avec un résumé court marqué « Résumé provisoire, à compléter ».
    - `pg` : la page de l'exposition **sur le site du lieu**. Au plus UNE recherche ou lecture web par candidat retenu pour la trouver ; à défaut, la page d'accueil du lieu. Jamais un lien offi.fr.
    - `im_url` : le champ `im` du candidat (une affiche Offi convient).
    - `v` : « Paris » pour Paris intra-muros ; sinon la commune.
