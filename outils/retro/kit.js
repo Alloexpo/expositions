@@ -36,7 +36,7 @@ export function frame(map,w,h,st='or',bump){const g=new T.Group(),k=Math.min(w,h
   const pe=new T.SphereGeometry(m*.075,8,6),N=Math.round((w+h)*2/(m*.26)),im=new T.InstancedMesh(pe,mat,N),M=new T.Matrix4(),a=w/2+m*.36,b=h/2+m*.36,P=4*(a+b);for(let i=0;i<N;i++){let d=i/N*P,x,y;if(d<2*a){x=-a+d;y=-b}else if((d-=2*a)<2*b){x=a;y=-b+d}else if((d-=2*b)<2*a){x=a-d;y=b}else{x=-a;y=b-(d-2*a)}im.setMatrixAt(i,M.makeTranslation(x,y,m*.28))}g.add(im)}
  else g.add(ring(0,m,0,m*1.1,m*.12));
  const pm=new T.MeshStandardMaterial({map,roughness:st=='or'?.5:.75});if(bump){pm.bumpMap=map;pm.bumpScale=bump}
- const pic=mesh(new T.PlaneGeometry(w,h),pm,0,0,m*.12,0);g.add(pic);g.userData={pic,w,h,m};return g}
+ const pic=mesh(new T.PlaneGeometry(w+m*.08,h+m*.08),pm,0,0,m*.1,0);g.add(pic);g.userData={pic,w,h,m};return g}
 /* surface nets : du champ de distance au maillage */
 export function nets(f,lo,hi,s){const n=lo.map((v,i)=>Math.ceil((hi[i]-v)/s)+1),[nx,ny,nz]=n,V=new Float32Array(nx*ny*nz),id=(x,y,z)=>x+nx*(y+ny*z);
  for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)V[id(x,y,z)]=f(lo[0]+x*s,lo[1]+y*s,lo[2]+z*s);
