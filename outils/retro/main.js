@@ -7,7 +7,7 @@ import {plan} from './plan.js';
 import {arcane} from './arcane.js';
 import {duel,OEIL} from './duel.js';
 const $=i=>document.getElementById(i),AP=/[?&]apercu\b/.test(location.search),JOUR=new Date().toLocaleDateString('sv');
-if(!AP&&(JOUR<'2026-12-31'||JOUR>'2027-01-15'))location.replace('../');
+if(!AP&&(JOUR<'2026-12-25'||JOUR>'2027-01-21'))location.replace('../');
 const BASE=await(await fetch('expos.json?v=@@V@@')).json(),X=BASE.x,DUELS=BASE.duel,BL=BASE.bl;
 /* mêmes corrections que l'application : la page Admin écrit admin.js, on le relit ici */
 await new Promise(r=>{const e=document.createElement('script');e.src='../admin.js?'+Date.now();e.onload=e.onerror=r;document.head.append(e);setTimeout(r,4e3)});
