@@ -152,6 +152,111 @@ def scan_api_nantes(wb, today, known, rej, tracked):
         out.append(dict(t=title, l=ven, v='Nantes', a=a.isoformat(), b=b.isoformat(), tag='Autres et inclassables', re=scan.words(desc, 150), px=px,
                         pg=x.get('lien_agenda') or x.get('lieu_siteweb'), im=x.get('media_url'), bk=None, src='Agenda open data de Nantes Métropole'))
     return out
+
+# — Bordeaux Métropole : agenda open data (Licence Ouverte, mis à jour chaque nuit, alimenté par les musées via OpenAgenda) —
+BORDEAUX_API = 'https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/met_agenda/records'
+# (motif sur le nom du lieu dans l'agenda, nom du lieu sur Alloexpo, ville)
+BORDEAUX_LIEUX = [(re.compile(m, re.I), l, v) for m, l, v in [
+    (r"mus[ée]e d.aquitaine", "Musée d'Aquitaine", 'Bordeaux'),
+    (r"\bcapc\b", "CAPC – Musée d'art contemporain de Bordeaux", 'Bordeaux'),
+    (r"galerie des beaux.arts", "Galerie des Beaux-Arts de Bordeaux", 'Bordeaux'),
+    (r"mus[ée]e des beaux.arts|\bmusba\b", "Musée des Beaux-Arts de Bordeaux", 'Bordeaux'),
+    (r"arts d[ée]coratifs|\bmadd\b", "MADD – Musée des Arts décoratifs et du Design", 'Bordeaux'),
+    (r"mus[ée]um d.histoire naturelle|mus[ée]um de bordeaux", "Muséum de Bordeaux – sciences et nature", 'Bordeaux'),
+    (r"\bfrac\b|\bm[ée]ca\b", "Frac Nouvelle-Aquitaine MÉCA", 'Bordeaux'),
+    (r"cit[ée] du vin", "La Cité du Vin", 'Bordeaux'),
+    (r"cap sciences", "Cap Sciences", 'Bordeaux'),
+    (r"mus[ée]e (de la )?mer|mus[ée]e marine|mer marine", "Musée Mer Marine", 'Bordeaux'),
+    (r"mus[ée]e national des douanes", "Musée national des douanes", 'Bordeaux'),
+    (r"archives (de )?bordeaux", "Archives Bordeaux Métropole", 'Bordeaux'),
+    (r"arc en r[êe]ve", "arc en rêve – centre d'architecture", 'Bordeaux'),
+    (r"cr[ée]ation franche", "Musée de la Création Franche", 'Bègles'),
+    (r"vieille [ée]glise", "Vieille Église de Mérignac", 'Mérignac'),
+    (r"pierre brana", "Centre d'art contemporain Pierre Brana", 'Eysines'),
+]]
+_BX_NON = re.compile(r"\b(ateliers?|visites?|cours|stages?|concerts?|conf[ée]rences?|vernissages?|rencontres?|animations?|spectacles?|permanentes?|r[ée]alit[ée] virtuelle|contes?|b[ée]b[ée]s?|avant-premi[èe]re|gratuits?|ferm[ée]e?|dimanche du mois|mes premiers pas)\b", re.I)
+def _session():
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+    s = requests.Session(); s.headers.update(UA)
+    s.mount('https://', HTTPAdapter(max_retries=Retry(total=6, connect=6, read=6, backoff_factor=1.5, status_forcelist=[429, 500, 502, 503, 504])))
+    return s
+def agenda_bordeaux(today):
+    """Tous les évènements à venir ou en cours de l'agenda. Lève une exception si l'agenda est illisible (hebdo.py le signale)."""
+    S = _session(); out = []; off = 0
+    while off < 9900:
+        r = S.get(BORDEAUX_API, params={'limit': 100, 'offset': off, 'order_by': 'uid', 'where': f"lastdate_end>='{today.isoformat()}'",
+              'select': 'uid,title_fr,description_fr,longdescription_fr,firstdate_begin,lastdate_end,location_name,location_city,keywords_fr,conditions_fr,originagenda_title,originagenda_uid,links,status'}, timeout=60)
+        r.raise_for_status(); res = r.json()['results']; out += res
+        if len(res) < 100: break
+        off += 100
+    return out
+def _bx_jour(s): return datetime.date.fromisoformat(s[:10])
+def expos_bordeaux(evts, today):
+    """Expositions des musées suivis. Un même titre est souvent découpé en plusieurs périodes ou publié par deux agendas : on regroupe."""
+    grp = {}
+    for x in evts:
+        if not x.get('title_fr') or not x.get('firstdate_begin') or not x.get('lastdate_end'): continue
+        if '"id": 6' in str(x.get('status')) or 'annul' in str(x.get('status')).lower(): continue
+        lieu = next(((l, v) for rx, l, v in BORDEAUX_LIEUX if rx.search(x.get('location_name') or '')), None)
+        if not lieu: continue
+        a, b = _bx_jour(x['firstdate_begin']), _bx_jour(x['lastdate_end']); brut = x['title_fr'].strip()
+        if (b - a).days < 14 or _BX_NON.search(brut): continue
+        desc = _h.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', (x.get('description_fr') or '') + '. ' + (x.get('longdescription_fr') or '')))).strip(' .')
+        ind = ' '.join([brut, ' '.join(x.get('keywords_fr') or []), desc[:160]]).lower()
+        if not re.search(r"\bexpo|accrochage", ind) and ((b - a).days < 60 or _BX_NON.search(desc[:400])): continue   # fiche laconique : admise si elle dure et ne décrit pas une animation
+        if re.search(r"sur r[ée]servation|sans r[ée]servation, dans l", (x.get('conditions_fr') or ''), re.I) and not re.search(r"\bexpo|accrochage", brut.lower() + ' ' + ' '.join(x.get('keywords_fr') or []).lower()): continue
+        m = re.search(r"^\W*exposition\s*(?:participative\s*)?[«\"“]([^»\"”]+)[»\"”]", brut, re.I)
+        t = m.group(1) if m else re.sub(r"^\W*(l.)?(accrochage|exposition|expo)\s*(photos?|participative)?\s*[:\-–]*\s*", '', brut, flags=re.I)
+        t = re.sub(r"\s*(?:,\s*)?(?:[àa]u? (?:la |l.)?(?:capc|madd|mus[ée]um|mus[ée]e|cap sciences|frac)\b.*)$", '', t, flags=re.I).strip(' «»"“”‘’\'.-–'); t = t + '"' if t.count('"') % 2 else t
+        if len(t) < 4: continue
+        d = dates(desc[:700])                         # « du 12 juin 2026 au 28 mars 2027 » écrit en toutes lettres : période réelle, plus large que les créneaux saisis
+        if d[0] and d[1] and d[0] <= a and d[1] >= b: a, b = d
+        officiel = x.get('originagenda_title') != 'Un air de Bordeaux'
+        lk = [l.get('link') for l in (x.get('links') or [])] if isinstance(x.get('links'), list) else re.findall(r'https?://[^"\s]+', str(x.get('links') or ''))
+        k = next((k for k in grp if k[0] == lieu[0] and (k[1] & scan.toks(t)) and scan.same((k[1], grp[k]['a'].isoformat(), ''), (scan.toks(t), a.isoformat(), ''), 400)), None)
+        if k:
+            g = grp[k]; g['a'], g['b'] = min(g['a'], a), max(g['b'], b)
+            if officiel and not g['off']: g.update(t=t, desc=desc or g['desc'], off=True, uid=x['uid'], ag=x['originagenda_uid'])
+            g['lk'] += lk; g['px'] = g['px'] or x.get('conditions_fr')
+        else: grp[(lieu[0], frozenset(scan.toks(t)))] = dict(t=t, l=lieu[0], v=lieu[1], a=a, b=b, desc=desc, off=officiel, uid=x['uid'], ag=x['originagenda_uid'], lk=lk, px=x.get('conditions_fr'))
+    out = []
+    for g in grp.values():
+        pg = next((u for u in g['lk'] if u and not re.search(r'openagenda|visite|atelier|billet|facebook|instagram|subid|event_agenda', u) and scan.toks(g['t']) & scan.toks(re.sub(r'[-/_.]', ' ', u))), None)
+        out.append(dict(t=g['t'], l=g['l'], v=g['v'], a=g['a'].isoformat(), b=g['b'].isoformat(), re=g['desc'], px=(g['px'] or '')[:120], pg=pg, uid=str(g['uid']), oa=f"https://openagenda.com/agendas/{g['ag']}/events/{g['uid']}"))
+    return sorted(out, key=lambda o: (o['l'], o['a']))
+def affiche_openagenda(oa):
+    try: t = _session().get(oa, timeout=30).text
+    except Exception: return ''
+    u = _meta(t, 'og:image') or ''
+    return re.sub(r'/u/\d+x\d+/', '/', u)               # image d'origine plutôt que la vignette
+def _image_locale(u, root):
+    if not u: return ''
+    try:
+        import io, hashlib
+        from PIL import Image
+        p = Image.open(io.BytesIO(_session().get(u, timeout=40).content)).convert('RGB')
+        if p.width > 880: p = p.resize((880, round(p.height * 880 / p.width)), Image.LANCZOS)
+        b = io.BytesIO(); p.save(b, 'WEBP', quality=74, method=6); n = 'img/' + hashlib.sha1(b.getvalue()).hexdigest()[:16] + '.webp'
+        open(f'{root}/{n}', 'wb').write(b.getvalue()); return n
+    except Exception: return ''
+def grands_evenements(evts, veille, data, adm, today, root='.'):
+    """Évènements d'ampleur (etat.json → « veille_evenements ») : proposés « À valider » dès que l'agenda officiel publie leurs dates. Aucune date n'est calculée."""
+    items = data.setdefault('items', []); ids = [i for i in items] + [n for n in (adm.get('a') or []) if isinstance(n, dict)]; ajouts = []
+    refus = {str(x).lower() for x in (adm.get('x') or [])}
+    for w in veille or []:
+        rx = re.compile(w['motif'], re.I)
+        src = [x for x in evts if rx.search(x.get('title_fr') or '') and x.get('firstdate_begin') and x.get('lastdate_end')]
+        m = [(_bx_jour(x['firstdate_begin']), _bx_jour(x['lastdate_end'])) for x in src]
+        m = [(a, b) for a, b in m if (b - a).days + 1 >= w.get('jours_min', 2)]
+        if not m: continue
+        an = min(a.year for a, b in m); a = min(a for a, b in m if a.year == an); b = max(b for a2, b in m if a2.year == an)
+        t = f"{w['nom']} {an}"; i = f'{t}|{a.isoformat()}'
+        if b < today or any(str(o.get('t', '')).strip().lower() == t.lower() for o in ids) or any(r.startswith(t.lower() + '|') for r in refus): continue
+        z = next((x for x in src if (_bx_jour(x['firstdate_begin']), _bx_jour(x['lastdate_end'])) == (a, b)), src[0]); u = affiche_openagenda(f"https://openagenda.com/agendas/{z['originagenda_uid']}/events/{z['uid']}")
+        items.append(dict(id=i, t=t, l=w['l'], v=w['v'], tg=['Évènement'], a=a.isoformat(), b=b.isoformat(), px=w.get('px', ''), du='N/A', pg=w.get('pg', ''), re=w['re'], im=_image_locale(u, root) or w.get('im', ''), src=u, nw=1, hb=1, ev=1, ap=1, pr=0, ll=w['ll'])); ajouts.append(t)
+    return ajouts
+
 _scan_pages = scan_sources
 def scan_sources(wb, today=None, max_links=30):
     """Pages des musées et offices de tourisme (onglet « Sources ») + flux open data quand il en existe (Nantes)."""

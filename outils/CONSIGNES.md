@@ -3,7 +3,7 @@
 But : proposer au propriétaire, dans l'onglet « À valider » de la page Admin, les **nouvelles** expositions qui peuvent l'intéresser. Rester économe : ne rien rechercher qui existe déjà.
 
 ## Déroulé (dans cet ordre, sans étape supplémentaire)
-1. `python3 outils/hebdo.py` — collecte et tri automatiques (Offi pour Paris, sites des musées et offices de tourisme des villes suivies, agenda open data de Nantes), puis mise à jour automatique des billetteries (`billets.js` et `data.json`). Affiche `{"candidats": N, …}` et écrit `outils/candidats.json`.
+1. `python3 outils/hebdo.py` — collecte et tri automatiques (Offi pour Paris, sites des musées et offices de tourisme des villes suivies, agendas open data de Nantes et de Bordeaux Métropole), puis mise à jour automatique des billetteries (`billets.js` et `data.json`). Affiche `{"candidats": N, …}` et écrit `outils/candidats.json`.
 2. **Si N = 0** : `git add -A && git commit -m "Hebdo : rien de nouveau" && git push`, puis répondre en une phrase « Aucune nouvelle exposition cette semaine. » et s'arrêter. Ne faire aucune autre recherche.
 3. Sinon, lire `outils/candidats.json` (et rien d'autre) et trier selon les goûts ci-dessous. Un candidat écarté ne demande aucune action : il ne sera plus jamais reproposé.
 4. Pour chaque candidat retenu, écrire une fiche dans `outils/a_ajouter.json` (liste JSON) :
@@ -17,7 +17,7 @@ But : proposer au propriétaire, dans l'onglet « À valider » de la page Admin
 6. Répondre par un message court : le nombre de propositions, puis une ligne par exposition (titre, lieu, dates), ajouter une ligne si `sources_illisibles` ou `offi_pages_illisibles` (affichés par hebdo.py) ne sont pas vides, en nommant les sources qui n'ont pas répondu, et rappeler qu'elles attendent dans la page Admin : https://alloexpo.github.io/expositions/admin.html
 
 ## Goûts du propriétaire
-Retenir : grandes expositions des musées et institutions reconnus (beaux-arts, histoire, photographie, mode, arts décoratifs, sciences, civilisations, cinéma, littérature) à Paris intra-muros, et dans les villes suivies : Marseille, Aix-en-Provence, Nantes, Lille, Lyon, Deauville, Versailles, Giverny, Saint-Germain-en-Laye, Pontoise, Le Bourget.
+Retenir : grandes expositions des musées et institutions reconnus (beaux-arts, histoire, photographie, mode, arts décoratifs, sciences, civilisations, cinéma, littérature) à Paris intra-muros, et dans les villes suivies : Marseille, Aix-en-Provence, Nantes, Lille, Lyon, Deauville, Versailles, Giverny, Saint-Germain-en-Laye, Pontoise, Le Bourget, Bordeaux (et proche périphérie : Mérignac, Bègles, Eysines).
 Écarter :
 - galeries privées, petites fondations, centres culturels étrangers, médiathèques, mairies ;
 - accrochages, « focus » de collections, cartes blanches, parcours dans les collections permanentes ;
@@ -28,6 +28,7 @@ Retenir : grandes expositions des musées et institutions reconnus (beaux-arts, 
 En cas de doute sérieux sur l'intérêt : écarter. Mieux vaut 2 bonnes propositions que 8 moyennes.
 
 ## Sources de confiance
+Pour Bordeaux, tout passe par l'agenda open data de Bordeaux Métropole (`met_agenda`, Licence Ouverte, mis à jour chaque nuit, alimenté par les musées eux-mêmes). `hebdo.py` le lit en une fois, ne garde que les musées suivis (`BORDEAUX_LIEUX` dans `sources.py`), écarte ateliers et visites, et regroupe les doublons. Ne pas remplacer cette source par les sites des musées : celui du CAPC, par exemple, affiche de fausses dates à un lecteur automatique. La date de fin de l'agenda est parfois celle du dernier jour d'ouverture (à un ou deux jours près) : la vérifier sur la page du musée pour chaque candidat retenu. À Bordeaux, écarter aussi Bassins des Lumières, Cap Sciences (public familial), expériences en réalité virtuelle et accrochages de collection. Si l'agenda est illisible, il apparaît dans `sources_illisibles` : le signaler dans le compte rendu, l'essai reprendra la semaine suivante.
 Pour Lyon, l'office de tourisme « Visiter Lyon » (visiterlyon.com, rubrique Sortir > L'agenda > Expositions) est une source fiable pour les titres, lieux et dates. Le lien `pg` reste toutefois la page du musée, pas celle de Visiter Lyon. Si ce site ne répond pas, ne pas insister : passer à la suite.
 
 ## Billetteries (automatique, rien à faire à la main)
@@ -35,6 +36,9 @@ Pour Lyon, l'office de tourisme « Visiter Lyon » (visiterlyon.com, rubrique So
 
 ## Grands évènements annuels (automatique)
 `hebdo.py` propose aussi « À valider » l'édition suivante des Journées européennes du patrimoine et de la Fête des Lumières de Lyon, avec des dates calculées marquées « à confirmer » (liste dans `etat.json` → `recurrents`). Leur visuel (et celui des autres évènements datés : Nuit des musées, Festival du Livre…) est remplacé automatiquement par l'image officielle de la nouvelle édition dès que le site officiel la publie (image de partage portant l'année de l'édition). Ne rien faire de plus pour ces fiches.
+
+## Grands évènements bordelais (automatique)
+`etat.json` → `veille_evenements` liste les rendez-vous d'ampleur (Nuit des Lumières place de la Bourse, Voiles & Vignobles, Bordeaux Fête le Vin, FAB). `hebdo.py` les propose « À valider » dès que l'agenda officiel publie leurs dates : contrairement aux évènements calculés ci-dessus, aucune date n'est devinée. Mentionner dans le compte rendu ceux que `hebdo.py` affiche dans `evenements_bordeaux`.
 
 ## Régions
 La veille couvre les villes de la liste ci-dessus. Fondation Vasarely et Château des ducs sont lus par leur liste officielle en JSON (WordPress). Limites connues : le Mucem annonce ses expositions « à partir du … » sans date de fin ; la page est relue chaque semaine et l’exposition remonte dès que la date de fin est publiée. Visiter Lyon refuse les robots : on ne le contourne pas (les musées lyonnais sont lus directement).

@@ -127,6 +127,19 @@ def main():
         if excl.search((x.get('pg') or '').lower()): continue
         if keep(x['t'], a, b, x['l']):
             cands.append(dict(t=x['t'], l=x['l'], v='Nantes', a=x['a'], b=x['b'], source=x.get('pg') or 'Agenda open data de Nantes Métropole', im=x.get('im') or '', px=x.get('px') or '', txt=(x.get('re') or '')[:700]))
+    # 3 bis. Agenda open data de Bordeaux Métropole (musées bordelais, dont les sites affichent mal leurs dates) et grands évènements bordelais
+    stats['api_bordeaux'] = 0
+    try:
+        evts = sources.agenda_bordeaux(today)
+        for x in sources.expos_bordeaux(evts, today):
+            k = f"bordeaux-api:{x['l']}:{'-'.join(sorted(scan.toks(x['t'])))}"
+            if k in vus: stats['deja_vues'] += 1; continue
+            vus[k] = today.isoformat(); stats['api_bordeaux'] += 1
+            a, b = datetime.date.fromisoformat(x['a']), datetime.date.fromisoformat(x['b'])
+            if keep(x['t'], a, b, x['l']):
+                cands.append(dict(t=x['t'], l=x['l'], v=x['v'], a=x['a'], b=x['b'], source=x['pg'] or x['oa'], im=sources.affiche_openagenda(x['oa']), px=x['px'], txt=x['re'][:900]))
+        stats['evenements_bordeaux'] = sources.grands_evenements(evts, etat.get('veille_evenements'), data, adm, today, ROOT)
+    except Exception as e: stats.setdefault('sources_illisibles', []).append('Agenda open data de Bordeaux Métropole (' + type(e).__name__ + ')')
     # 4. Grands évènements annuels (Journées du patrimoine, Fête des Lumières) : édition suivante proposée « À valider »
     try:
         import recurrents
