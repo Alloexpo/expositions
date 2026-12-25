@@ -48,7 +48,7 @@ export async function hang(S,env){const s=new T.Scene();s.environment=env;const 
   const cone=mesh(new T.ConeGeometry(1.75,5.6,40,1,true),new T.MeshBasicMaterial({color:'#fff0cf',transparent:true,opacity:.06,side:2,depthWrite:false,blending:T.AdditiveBlending}),0,4.2,D+1.8,0);cone.rotation.x=.62;s.add(cone);
   let on=0;return{s,pick,tap(g){on=g&&!on;return on?S.v[0]:null},cam(c,t,p){const e=1-Math.pow(1-Math.min(1,t/6),2);look(c,V(p.x*1.1,1.75,7.5-e*(S.land?4.2:5)),V(0,2.2-.05*e,D))}}}
  s.environmentIntensity=.3;s.add(mesh(new T.PlaneGeometry(26,14),wall,0,5,0,0));for(const t of[wall.map,wall.bumpMap])t.repeat.set(5,3);
- const it=S.v.map((x,i)=>({x,i,r:ratio(x.o)})),W=S.land?(n<4?5.0:5.7):n<4?3.0:n<8?3.5:3.35,gap=n>14?.2:n>7?.32:.42,maxH=S.land?4.3:S.salon?3.7:n<4?4.0:4.5;let best=null;
+ const it=S.v.map((x,i)=>({x,i,r:ratio(x.o)})),W=S.land?(n<4?5.0:5.7):n<4?2.72:3.25,gap=n>14?.2:n>7?.32:.42,maxH=S.land?4.3:S.salon?3.7:n<4?4.0:4.5;let best=null;
  const tot=it.reduce((a,b)=>a+b.r,0),RR=rng('acc'+n);for(let e=0;e<(n<9?120:60);e++){if(e)for(let i=n-1;i>0;i--){const j=RR()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
   for(let k=1;k<=Math.min(n,9);k++){const rows=[];let c=[],sum=0,left=tot;for(const q of it){const tg=left/(k-rows.length);if(c.length&&rows.length<k-1&&sum+q.r/2>tg){rows.push(c);left-=sum;c=[];sum=0}c.push(q);sum+=q.r}rows.push(c);const rh=rows.map(r=>(W-gap*(r.length-1))/r.reduce((a,q)=>a+q.r,0)),H=rh.reduce((a,b)=>a+b+gap,0),sc=Math.min(1,maxH/H);let ar=0,mn=9;rows.forEach((r,i)=>r.forEach(q=>{const z=q.r*(rh[i]*sc)**2;ar+=z;mn=Math.min(mn,z)}));const v=ar+mn*n*1.1;if(!best||v>best.v)best={v,rows,rh,H,sc}}}
  const{rows,rh,H,sc}=best;let y=.72+H*sc;
