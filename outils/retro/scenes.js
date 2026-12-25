@@ -2,7 +2,7 @@ import * as T from 'three';
 import {breathe,rng,mix,lum,vivid,cvs,Paint,tex,mesh,box,std,spot,plaster,parquet,gold,frame,nets} from './kit.js';
 const V=(...a)=>new T.Vector3(...a),TAU=Math.PI*2;
 const imgT={};
-export const loadTex=o=>{const b=o.w&&o.w.im;if(!b)return Promise.resolve(blank(o));const k=b;return imgT[k]??=new Promise(r=>{const i=new Image;i.onload=()=>{const c=cvs(i.width,i.height);c.getContext('2d').drawImage(i,0,0);const t=tex(c);t.userData.keep=1;r(t)};i.onerror=()=>r(blank(o));i.src=b})};
+export const loadTex=o=>{const b=o.w&&o.w.im;if(!b)return Promise.resolve(blank(o));const k=b;return imgT[k]??=new Promise(r=>{const i=new Image;i.onload=()=>{o.w.r=i.width/i.height;const c=cvs(i.width,i.height);c.getContext('2d').drawImage(i,0,0);const t=tex(c);t.userData.keep=1;r(t)};i.onerror=()=>r(blank(o));if(/^http/.test(b))i.crossOrigin='anonymous';i.src=b})};
 export const ratio=o=>o.w?o.w.r:.7;
 export function blank(o){const c=cvs(420,600),x=c.getContext('2d');x.fillStyle='#f3ecdf';x.fillRect(0,0,420,600);x.fillStyle='#2a1c27';x.font='600 44px Fraunces';let y=90,l='';for(const w of o.t.split(' ')){if(x.measureText(l+w).width>340){x.fillText(l,40,y);y+=54;l=''}l+=w+' '}x.fillText(l,40,y);return tex(c)}
 const look=(cam,p,t)=>{cam.position.copy(p);cam.lookAt(t)};
@@ -114,7 +114,7 @@ export async function expr(S,env){const s=new T.Scene();s.background=new T.Color
 /* 5. La rencontre : vingt-sept secondes devant une vraie œuvre */
 export async function meet(S,env){const s=new T.Scene();s.environment=env;s.environmentIntensity=.34;const o=S.star.o,tx=await loadTex(o),r=ratio(o),h=Math.min(2.5,2.55/r),w=h*r;const wl=plaster('#1d3f35','meet',9).mat({bump:1.6,rough:.95});for(const t of[wl.map,wl.bumpMap]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3)}s.add(mesh(new T.PlaneGeometry(26,18),wl,0,0,0,0));s.background=new T.Color('#10241e');
  const g=frame(tx,w,h,'or',o.w?1.6:0);g.position.set(0,.05,.04);s.add(g);spot(s,'#fff0d6',120,[.9,4.6,4.4],[0,0,0],.42,.9);spot(s,'#ffdca8',26,[-3,1,4],[0,0,0],.6,1,0);s.add(new T.HemisphereLight('#fff1dc','#12241d',.55));
- const f=o.w?o.w.f:[.5,.42],tg=V((f[0]-.5)*w,(.5-f[1])*h+.05,0),a=V(),b=V(),near=o.w?Math.max(w*.3,.62)/.42:w*.62/.42;
+ const F0=o.w&&o.w.f,f=F0||[.5,.45],tg=V((f[0]-.5)*w,(.5-f[1])*h+.05,0),a=V(),b=V(),near=F0?Math.max(w*.3,.62)/.42:w*.62/.42;
  return{s,cam(c,t,p){const e=T.MathUtils.smootherstep(t,2.5,20),D=Math.max(w*2.75,h*2.55)+1.1,z=D*Math.pow(near/D,e);a.set(tg.x*e+p.x*(.9*(1-e)+.12)+Math.sin(t*.3)*.05,tg.y*e-p.y*.3*(1-e*.7),z);b.set(tg.x*e,tg.y*e,0);look(c,a,b)}}}
 
 /* 6. Le mobile : ce qui a fermé ne tient plus qu'à un fil */
