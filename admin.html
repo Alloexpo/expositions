@@ -140,7 +140,8 @@ function row(o){const s=imgSrc(o.im),ac=[];
   el('div',{},o._nw?el('span',{class:'tag',text:'À valider'}):null,o._k?el('span',{class:'tag m',text:'Validée'}):null,o._m?el('span',{class:'tag m',text:'Modifiée'}):null,o._new?el('span',{class:'tag m',text:'Nouvelle'}):null,o._x?el('span',{class:'tag x',text:'Retirée'}):null),
   el('b',{text:o.t}),el('small',{text:`${o.l||'—'} · ${o.v||''}`}),el('small',{text:`${fmt(o.a)} → ${fmt(o.b)}${o.im?'':' · sans affiche'}`}),el('div',{class:'ac'},ac)))}
 const pick=o=>{const r={};['id','t','l','v','tg','a','b','px','du','pg','re','im','bk','ll','pr'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')r[k]=o[k]});return r};
-function keep(id){const o=D.items.find(x=>x.id==id);if(o&&!ADM.a.some(n=>n.id==id))ADM.a.push(pick(o))}
+const auj=()=>new Date().toLocaleDateString('sv');/* date d’ajout, lue par « Nouveautés » sur la page publique */
+function keep(id){const o=D.items.find(x=>x.id==id);if(o&&!ADM.a.some(n=>n.id==id))ADM.a.push({...pick(o),ad:auj()})}
 function cur(id){return view().find(o=>o.id==id)}
 function edit(id){edNew=!id;edId=id;const o=id?cur(id):{t:'',l:'',v:'Paris',tg:[],a:'',b:'',px:'',du:'1 h 30',pg:'',re:'',im:''};
  $('edt').textContent=edNew?'Nouvelle exposition':'Modifier la fiche';['t','l','v','a','b','px','du','pg','re'].forEach(k=>$('f_'+k).value=o[k]||'');
@@ -158,10 +159,10 @@ $('eds').onclick=()=>{const g=k=>$('f_'+k).value.trim(),n={t:g('t'),l:g('l'),v:g
  if(n.pg&&!okU(n.pg)){alert('Le lien de la page doit commencer par https://');return}const bu=g('bu');if(bu&&!okU(bu)){alert('Le lien de billetterie doit commencer par https://');return}
  n.tg=[...new Set([0,1,2,3].map(i=>$('f_g'+i).value).filter(Boolean))];n.bk=$('f_bs').value?{s:$('f_bs').value,u:bu||null}:null;n.im=$('f_im').dataset.cur||'';
  const V=D.venues[n.l];if(V){n.ll=V.ll;n.pr=V.pr}else n.pr=D.idf.includes(n.v)?1:0;
- if(edNew){n.id=n.t+'|'+n.a;if(view().some(o=>o.id==n.id)){alert('Cette exposition existe déjà.');return}ADM.a.push(n)}
+ if(edNew){n.id=n.t+'|'+n.a;if(view().some(o=>o.id==n.id)){alert('Cette exposition existe déjà.');return}n.ad=auj();ADM.a.push(n)}
  else{const i=ADM.a.findIndex(x=>x.id==edId);if(i>=0)ADM.a[i]={...ADM.a[i],...n,id:edId};
   else{const o=D.items.find(x=>x.id==edId),ch={};Object.keys(n).forEach(k=>{if(JSON.stringify(n[k]??null)!==JSON.stringify(o[k]??(k=='bk'?null:k=='tg'?[]:'')))ch[k]=n[k]});
-   if(o.nw){ADM.a.push({...pick(o),...n,id:edId})}else if(Object.keys(ch).length)ADM.e[edId]=ch;else delete ADM.e[edId]}}
+   if(o.nw){ADM.a.push({...pick(o),...n,id:edId,ad:auj()})}else if(Object.keys(ch).length)ADM.e[edId]=ch;else delete ADM.e[edId]}}
  $('ed').hidden=true;draw()};
 $('q').oninput=draw;
 $('tokok').onclick=()=>{TOK=$('tok').value.trim();if(!TOK)return;try{localStorage.setItem('alx_tok',TOK)}catch(e){}$('tok').value='';msg('');load()};
