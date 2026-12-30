@@ -158,7 +158,7 @@ input,select{border-radius:12px}
 .mt button.on{background:var(--accb);border-color:var(--accb);color:var(--card);box-shadow:0 4px 14px color-mix(in srgb,var(--accb) 35%,transparent),inset 0 -3px 0 #c1121f}
 .mt button.on i{background:color-mix(in srgb,var(--card) 22%,transparent);color:var(--card)}
 .tabs{margin-top:8px}.tabs button,.tabs select{font-size:13px;padding:7px 11px 8px}
-#tgn{color:var(--acc)}#tg{margin-bottom:2px}.tgf{margin:8px 0 2px}.tgf:has([hidden]){display:none}
+#tg button[hidden]{display:none}#tgn{color:var(--acc)}#tg{margin-bottom:2px}.tgf{margin:8px 0 2px}.tgf:has([hidden]){display:none}
 .tgf .btn{padding:3px 11px;font-size:12px}
 /* — nocturnes & gratuités — */
 .pn,.pgr{display:inline-flex;align-items:center;gap:5px;font:700 11.5px/1 Inter,system-ui,sans-serif;border-radius:999px;padding:5px 9px;margin:6px 6px 0 0;white-space:nowrap}
@@ -503,13 +503,15 @@ function render(){
  $('tabs').innerHTML=[['W',`Mes envies${nW?' · '+nW:''}`],['N','🌙 Les nocturnes']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${!SM&&tab==k?'on':''}">${l}</button>`).join('')+
  `<select id="ar" class="${!SM&&tab=='T'?'on':''}"><option value="">Archives ▾</option>${yrs.map(y=>`<option value="${y}"${tab=='T'&&yr==y?' selected':''}>Terminées en ${y}</option>`).join('')}</select>`;
  $('ar').onchange=e=>{if(e.target.value){tab='T';yr=e.target.value}else tab='C';render()};
- document.querySelectorAll('#tg button').forEach(b=>b.classList.toggle('on',sel.has(b.dataset.t)));
+ /* seuls les tags présents dans la liste affichée (ville, onglet, filtres rapides) ; un tag sélectionné reste toujours visible */
+ const TV=new Set(sel);if(!isM&&!isNt&&!SM){const s0=[...sel];sel.clear();DATA.forEach(o=>{if(keep(o,tab))tgs(o).forEach(t=>TV.add(t))});s0.forEach(t=>sel.add(t))}
+ document.querySelectorAll('#tg button').forEach(b=>{b.classList.toggle('on',sel.has(b.dataset.t));b.hidden=!TV.has(b.dataset.t)});
  $('rs').hidden=!sel.size;$('tgn').textContent=sel.size?` · ${sel.size} actif${sel.size>1?'s':''}`:'';
  subUI();alerts();
  const IC={C:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',V:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',W:'<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',N:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',M:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
  $('bn').innerHTML=[['C','En cours'],['V','À venir'],['W','Envies'],['N','Nocturnes'],['M','Carte']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${!SM&&tab==k?'on':''}"${!SM&&tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${k=='W'&&nW?`<i>${nW}</i>`:''}</button>`).join('');
  const sq=tab=='C'||tab=='W';$('qf').hidden=!sq||SM;if(sq)$('qf').innerHTML=[...(tab=='C'&&(NL.length||qf.has('x'))?[['x','✨ Nouveautés'+(nN?`<i>${nN}</i>`:'')]]:[]),['n','🌙 Nocturne ce soir'],['g','🎟 Gratuit aujourd’hui'],['p','📍 Près de moi']].map(([k,l])=>`<button data-act="qf" data-k="${k}" class="${(k=='p'?!!POS:qf.has(k))?'on':''}" aria-pressed="${k=='p'?!!POS:qf.has(k)}">${l}</button>`).join('');
- $('list').hidden=isM;$('mapw').hidden=!isM;$('leg').hidden=isM||isNt||SM;
+ $('list').hidden=isM;$('mapw').hidden=!isM;$('leg').hidden=isM||isNt||SM||!TV.size;
  if(isM){drawMap();return}
  if(SM){const q0=$('q').value.trim(),n=SR.C.length+SR.V.length,oc=Object.entries(SR.oth),no=oc.reduce((a,x)=>a+x[1],0);let h='';
   if(n)h+=`<div class="srh"><b>${n}</b> résultat${n>1?'s':''} pour « ${esc(q0)} », tous onglets confondus</div>`;
