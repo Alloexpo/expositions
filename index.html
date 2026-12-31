@@ -303,6 +303,10 @@ h3{letter-spacing:-.005em}
  body.mapt .hd{padding:8px 12px}body.mapt .hd .tl{display:none}body.mapt .hd h1{font-size:22px}body.mapt .hd .mk{width:34px;height:34px}
  body.mapt .mcap{padding:7px 12px;margin-bottom:8px;font-size:13px}body.mapt #mapw{margin-top:4px}body.mapt .w{padding-bottom:0}
 }
+#pp .ppc.lc{padding:20px 20px 16px;text-align:left;max-height:86vh;overflow:auto}
+#pp .lc h2{font-size:22px;color:var(--ink);margin:0 0 8px}#pp .lc p,#pp .lc li{font-size:14px;line-height:1.45}#pp .lc p{margin:0;color:var(--mut)}
+#pp .lc ol{margin:10px 0 16px;padding-left:20px}#pp .lc li{margin:6px 0}
+#pp .lc .lcx{display:block;width:100%;border:0;background:none;color:var(--mut);padding:12px;margin-top:4px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
 </style></head><body><div class="w">
 <header class="hd"><div class="brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#f4ead8"/><circle cx="27" cy="29" r="17" fill="#27308c"/><circle cx="39" cy="38" r="11" fill="#d8432e" fill-opacity=".92"/><circle cx="46" cy="17" r="5.5" fill="#f0b429"/><path d="M9 54 52 9" stroke="#1d1420" stroke-width="2.6" stroke-linecap="round"/><path d="M12 14h13" stroke="#1d1420" stroke-width="2.2" stroke-linecap="round"/></svg><div><h1>Alloexpo</h1><p class="tl">Expositions d’ici et d’ailleurs</p></div></div><button class="ic" id="th" aria-label="Changer de thème">☀️</button></header><div class="hrow"><div class="tri"><i></i><i></i><i></i></div><div class="now" id="now"><div class="dt"><span id="today"></span><span class="dot">·</span><span id="clock"></span></div><span id="fsb"></span><span id="ver" class="ver"></span></div></div><div class="sub" id="sub"></div><div id="alert"></div><div id="nojs" class="nojs"><b>Cette page est interactive.</b> L’aperçu de fichiers de votre téléphone ne l’exécute pas : ouvrez-la dans Safari ou Chrome (bouton Partager → « Ouvrir dans Safari »), ou utilisez le lien en ligne.</div>
 <div class="top"><input id="q" type="search" placeholder="Rechercher un titre, un lieu, un tag…">
@@ -341,7 +345,7 @@ const fmt=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'num
 const safeU=u=>/^https?:\/\/[^\s<>"]+$/i.test(u||'')?u:'',safeI=u=>(/^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+\/=]+$/.test(u||'')||/^img\/[0-9a-f]{16}\.(webp|jpg|png|gif)$/.test(u||'')||/^https:\/\/[^\s<>\"'`()\\]+$/.test(u||''))?u:'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let LT='C',wt=ld('expo_want',{}),dec=ld('expo_dec',{}),ur=ld('expo_rate',{}),ut=ld('expo_utags',{}),addingTag=null,open=new Set(),tab='C',yr='',sel=new Set(),nd=0,POS=null,TT=0;const qf=new Set(),nvu=ld('expo_vus',{}),MQ=window.matchMedia('(max-width:700px)');
+let LT='C',wt=ld('expo_want',{}),dec=ld('expo_dec',{}),ur=ld('expo_rate',{}),ut=ld('expo_utags',{}),addingTag=null,open=new Set(),tab='C',yr='',sel=new Set(),nd=0,POS=null,TT=0;let LOC=false;const qf=new Set(),nvu=ld('expo_vus',{}),MQ=window.matchMedia('(max-width:700px)');
 function toast(m){const el=$('toast');el.textContent=m;el.hidden=false;clearTimeout(TT);TT=setTimeout(()=>{el.hidden=true},3800)}
 function syncSheet(){document.body.classList.toggle('sheet',MQ.matches&&!!document.querySelector('.card.open'))}
 const dist=o=>{if(!POS||!o.ll)return'';const d=km(POS,o.ll);return d<1?Math.max(50,Math.round(d*20)*50)+' m':d.toFixed(d<10?1:0).replace('.',',')+' km'};
@@ -516,7 +520,7 @@ function render(){
  subUI();alerts();
  const IC={C:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',V:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',W:'<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',N:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',M:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
  $('bn').innerHTML=[['C','En cours'],['V','À venir'],['W','Envies'],['N','Nocturnes'],['M','Carte']].map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${!SM&&tab==k?'on':''}"${!SM&&tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${k=='W'&&nW?`<i>${nW}</i>`:''}</button>`).join('');
- const sq=tab=='C'||tab=='W';$('qf').hidden=!sq||SM;if(sq)$('qf').innerHTML=[...(tab=='C'&&(NL.length||qf.has('x'))?[['x','✨ Nouveautés'+(nN?`<i>${nN}</i>`:'')]]:[]),['n','🌙 Nocturne ce soir'],['g','🎟 Gratuit aujourd’hui'],['p','📍 Près de moi']].map(([k,l])=>`<button data-act="qf" data-k="${k}" class="${(k=='p'?!!POS:qf.has(k))?'on':''}" aria-pressed="${k=='p'?!!POS:qf.has(k)}">${l}</button>`).join('');
+ const sq=tab=='C'||tab=='W';$('qf').hidden=!sq||SM;if(sq)$('qf').innerHTML=[...(tab=='C'&&(NL.length||qf.has('x'))?[['x','✨ Nouveautés'+(nN?`<i>${nN}</i>`:'')]]:[]),['n','🌙 Nocturne ce soir'],['g','🎟 Gratuit aujourd’hui'],['p',LOC?'📍 Recherche…':'📍 Près de moi']].map(([k,l])=>`<button data-act="qf" data-k="${k}" class="${(k=='p'?!!POS:qf.has(k))?'on':''}" aria-pressed="${k=='p'?!!POS:qf.has(k)}">${l}</button>`).join('');
  $('list').hidden=isM;$('mapw').hidden=!isM;document.body.classList.toggle('mapt',isM);$('leg').hidden=isM||isNt||SM||!TV.size;
  if(isM){drawMap();return}
  if(SM){const q0=$('q').value.trim(),n=SR.C.length+SR.V.length,oc=Object.entries(SR.oth),no=oc.reduce((a,x)=>a+x[1],0);let h='';
@@ -562,7 +566,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
   else if(a=='qall'){$('fV').value='';cityUI();render()}
    else if(a=='close'){open.delete(id);const c=b.closest('.card');if(c)c.classList.remove('open');syncSheet()}
   else if(a=='share'){share(id)}
-  else if(a=='qf'){const k=b.dataset.k;if(k!='p'){qf.has(k)?qf.delete(k):qf.add(k);render()}else if(POS){POS=null;render()}else if(!navigator.geolocation)toast('La position n’est pas disponible sur cet appareil.');else navigator.geolocation.getCurrentPosition(p=>{POS=[p.coords.latitude,p.coords.longitude];render()},()=>toast('Position indisponible ici. « Près de moi » fonctionne quand la page est ouverte directement dans Safari.'),{timeout:9000,maximumAge:120000})}else if(a=='f'){const t=b.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);render()}
+  else if(a=='qf'){const k=b.dataset.k;if(k!='p'){qf.has(k)?qf.delete(k):qf.add(k);render()}else if(POS){POS=null;render()}else locate()}else if(a=='f'){const t=b.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);render()}
   else if(a=='noc'){tab='N';nd=+b.dataset.d||0;render();$('tabs').scrollIntoView({block:'nearest'})}else if(a=='nday'){nd=+b.dataset.d||0;render()}
   else if(a=='want'){wt[id]?delete wt[id]:(wt[id]=1);sv('expo_want',wt);render();alerts()}
   else if(a=='addtag'){addingTag=id;render()}else if(a=='rmtag'){const t=b.dataset.t;ut[id]=(ut[id]||[]).filter(x=>x!==t);if(!ut[id].length)delete ut[id];sv('expo_utags',ut);render()}
@@ -588,6 +592,33 @@ const setT=t=>{document.documentElement.dataset.theme=t;$('th').textContent=t=='
 setT(ld('expo_theme',(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'));$('th').onclick=()=>setT(document.documentElement.dataset.theme=='dark'?'light':'dark');
 let _t=0,_tm;const _lg=document.querySelector('.brand .mk');_lg.style.cursor='pointer';_lg.onclick=()=>{_t++;clearTimeout(_tm);_tm=setTimeout(()=>_t=0,1500);if(_t>=3){const on=ADMIN;try{localStorage.setItem('expo_admin',on?'0':'1')}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}location.reload()}};
 
+/* « Près de moi » : attente visible, second essai, puis une aide adaptée à l'appareil et au navigateur */
+function locate(retry){if(LOC&&!retry)return;
+ if(!navigator.geolocation||!window.isSecureContext){locHelp(0);return}
+ LOC=true;render();
+ navigator.geolocation.getCurrentPosition(p=>{LOC=false;POS=[p.coords.latitude,p.coords.longitude];render();
+   const d=Math.min(...DATA.filter(o=>o.ll&&keep(o,tab=='W'?'W':'C')).map(o=>km(POS,o.ll)));
+   toast(d>50&&isFinite(d)?`Vous êtes à plus de ${Math.floor(d)} km de ces expositions : changez de ville pour voir celles autour de vous.`:'Les plus proches en premier.')},
+  e=>{const c=e&&e.code||2;if(c!=1&&!retry){locate(1);return}LOC=false;render();locHelp(c)},
+  {enableHighAccuracy:!!retry,timeout:retry?20000:10000,maximumAge:300000})}
+function locSteps(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),
+  app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,
+  br=(u.match(/CriOS|FxiOS|EdgiOS|OPiOS/)||[])[0],inapp=/FBAN|FBAV|Instagram|LinkedInApp|Snapchat|TikTok|musical_ly|Line\/|GSA\//.test(u),
+  SL='Réglages › Confidentialité et sécurité › Service de localisation : activé';
+ if(inapp)return['Ce navigateur intégré à une application bloque souvent la position.','Ouvrez Alloexpo dans Safari ou Chrome (menu ⋯, puis « Ouvrir dans le navigateur »).'];
+ if(ios&&br){const n={CriOS:'Chrome',FxiOS:'Firefox',EdgiOS:'Edge',OPiOS:'Opera'}[br];return[SL+'.',`Dans la même liste, ${n} : « Lorsque l’app est active ».`,'Rechargez la page et touchez de nouveau « Près de moi ».']}
+ if(ios&&app)return[SL+'.','Dans la même liste, « Sites web Safari » : « Lorsque l’app est active ».','Fermez complètement Alloexpo, rouvrez-la et touchez de nouveau « Près de moi ».','Toujours rien ? Supprimez l’icône, puis rajoutez-la depuis Safari en désactivant « Ouvrir comme app web » : elle s’ouvrira dans Safari.'];
+ if(ios)return[SL+'.','Dans la même liste, « Sites web Safari » : « Lorsque l’app est active ».','Réglages › Apps › Safari › Position : « Demander » (et non « Refuser »).','Rechargez la page et touchez de nouveau « Près de moi ».'];
+ if(/Android/.test(u))return['Activez la localisation du téléphone.','Touchez l’icône à gauche de l’adresse (ou restez appuyé sur l’icône Alloexpo › Infos) › Autorisations › Position : autoriser.','Rechargez la page et réessayez.'];
+ return['Cliquez sur l’icône à gauche de l’adresse et autorisez la position.','Vérifiez que la localisation est activée sur l’ordinateur.','Rechargez la page et réessayez.']}
+function locHelp(code){if($('pp'))return;
+ const P=document.createElement('div');P.id='pp';P.setAttribute('role','dialog');P.setAttribute('aria-modal','true');P.setAttribute('aria-labelledby','lch');
+ const titre=code==1?'La position est bloquée':'Position introuvable',
+  intro=code==1?'Votre appareil ou votre navigateur refuse de la transmettre à Alloexpo. Pour l’autoriser :':'Vérifiez votre réseau et que la localisation est activée, puis réessayez. Sinon :';
+ P.innerHTML=`<div class="ppc lc" tabindex="-1"><h2 id="lch">${titre}</h2><p>${intro}</p><ol>${locSteps().map(x=>`<li>${x}</li>`).join('')}</ol><button class="ppK">Réessayer</button><button class="lcx">Fermer</button></div>`;
+ const X=()=>{document.removeEventListener('keydown',K);P.remove()},K=e=>{if(e.key=='Escape')X()};
+ P.addEventListener('click',e=>{if(e.target===P||e.target.closest('.lcx'))X();else if(e.target.closest('.ppK')){X();locate()}});
+ document.addEventListener('keydown',K);document.body.append(P);P.firstChild.focus({preventScroll:true})}
 function km(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function near(o){if(!o.ll||o.st=='T')return'';const N=DATA.filter(x=>x.ll&&x.st=='C'&&!x.ev&&x.l!=o.l&&dec[x.id]!='drop').map(x=>[x,km(o.ll,x.ll)]).filter(([x,d])=>d<=1.1).sort((a,b)=>a[1]-b[1]).slice(0,3);
  if(!N.length)return'';return`<div class="nb"><b>À deux pas, en ce moment</b>${N.map(([x,d])=>`<a href="#" data-go="${esc(x.id)}"><span>${esc(x.t)}</span><small>${esc(x.l)} · ${Math.max(2,Math.round(d*1250/80))} min à pied</small></a>`).join('')}</div>`}
